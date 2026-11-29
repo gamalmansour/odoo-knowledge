@@ -5,7 +5,7 @@
 | Category      | setup                                      |
 | Odoo Versions | 18, 19                                     |
 | Severity      | 🟡 Medium                                  |
-| Last Verified | 2026-11-15                                 |
+| Last Verified | 2026-11-29                                 |
 | Author        | ENG/Gamal Mansour                          |
 
 **Tags:** `db load`, `nofs`, `filestore`, `neutralize`, `res.users`, `password`, `odoo-bin shell`
@@ -64,6 +64,7 @@ EOF
 - **Never pass `--move` on local developer restores:** Omitting `--move` keeps `copy=True`, which generates a fresh `database.uuid` and `database.secret` so the local copy never collides with the client's live Odoo Enterprise subscription.
 - **Always pass `-n` (`--neutralize`):** Deactivates `ir.mail_server`, scheduled `ir.cron` jobs, payment providers, and external webhooks before starting the local server.
 - **PostgreSQL 16.10+ / 18 `\restrict` meta-command:** Recent Odoo.sh dumps include `\restrict <token>` on line 1 (CVE-2025-8714). Ensure `pg_path` in `<conf>` points to PostgreSQL 16.10+ / 17.6+ / 18+ `bin` so `psql` recognizes `\restrict`.
+- **Schema ahead of backup during password reset (`UndefinedColumn` on `res.company`):** Writing `admin.password = '1'` via ORM triggers `mail/models/res_users.py` → `_notify_security_setting_update()` → renders `mail.mail_notification_light`, which fetches all fields on `res.company`. If local custom addons added a stored field on `res.company` not yet upgraded in the restored backup, the ORM write crashes with `UndefinedColumn`. Either upgrade custom modules first (`-u`), or hash and write directly via `pw_hash = env['res.users']._crypt_context().hash('1')` + `UPDATE res_users SET password = %s, totp_secret = NULL WHERE id = 2`, then verify with `with_user(2)._check_credentials(...)`.
 
 ## Verification
 
