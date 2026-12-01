@@ -28,7 +28,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 
 ## 📂 Repository Architecture & Categories
 
-### Part I — Odoo ERP Core & Enterprise Architecture (511 Entries)
+### Part I — Odoo ERP Core & Enterprise Architecture (512 Entries)
 
 | Category | Folder | Entries | Scope |
 |---|---|---:|---|
@@ -37,7 +37,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 | **[ORM, Models & Business Logic](#orm-models-business-logic)** | `orm/` | **204** | Models, fields, `@api.depends`, `@api.constrains`, CRUD overrides, and accounting/stock/HR domain logic |
 | **[Views, QWeb Reports & Actions](#views-qweb-reports-actions)** | `views/` | **80** | XML views (Form, List, Kanban, Search, Gantt), QWeb PDF layouts, window actions, and XPath |
 | **[Frontend, OWL & POS UI](#frontend-owl-pos-ui)** | `frontend/` | **12** | OWL 2/3 components, JavaScript widgets, POS screens, Portal JS, and WebGL/Canvas client actions |
-| **[Backend, Controllers, APIs & Testing](#backend-controllers-apis-testing)** | `backend/` | **24** | HTTP/JSON-RPC controllers, REST auth, `TransactionCase`/`HttpCase` testing, server actions, and hardware bridges |
+| **[Backend, Controllers, APIs & Testing](#backend-controllers-apis-testing)** | `backend/` | **25** | HTTP/JSON-RPC controllers, REST auth, `TransactionCase`/`HttpCase` testing, server actions, and hardware bridges |
 | **[Security, ACLs & Multi-Company](#security-acls-multi-company)** | `security/` | **40** | Access rights (`ir.model.access.csv` / `ir.access.csv`), record rules (`ir.rule`), groups, and multi-company isolation |
 | **[Performance & Query Optimization](#performance-query-optimization)** | `performance/` | **8** | SQL profiling, N+1 prevention, batch engines, PostgreSQL window functions, and caching |
 | **[Upgrades & Version Migrations](#upgrades-version-migrations)** | `upgrade/` | **33** | Version migrations (Odoo 15 → 20), breaking API changes, and code replacement cookbooks |
@@ -442,34 +442,35 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 
 ### Backend, Controllers, APIs & Testing
 
-> **Folder:** `backend/` · **Entries:** 24 · HTTP/JSON-RPC controllers, REST auth, `TransactionCase`/`HttpCase` testing, server actions, and hardware bridges
+> **Folder:** `backend/` · **Entries:** 25 · HTTP/JSON-RPC controllers, REST auth, `TransactionCase`/`HttpCase` testing, server actions, and hardware bridges
 
 | # | File | Severity | Versions | Tags | Summary |
 |---:|---|---|---|---|---|
 | 1 | [assertraises-savepoint-rolls-back-pre-raise-writes.md](backend/assertraises-savepoint-rolls-back-pre-raise-writes.md) | 🟡 Medium | All | `testing`, `assertRaises`, `savepoint`, `rollback`, `UserError` | `self.assertRaises` rolls back side-effects written before the `raise` |
 | 2 | [controller-to-model-extraction-keep-unguarded-casts-inside-original-guards.md](backend/controller-to-model-extraction-keep-unguarded-casts-inside-original-guards.md) | 🟡 Medium | All | `refactoring`, `controllers`, `portal`, `service-layer`, `parity` | Controller→Model extraction: unguarded casts must stay inside their original guards or silent 302s become 500s |
 | 3 | [demo_data_generation_constraints.md](backend/demo_data_generation_constraints.md) | 🟡 Medium | V17, V18 | `Demo Data`, `Constraints`, `ValueErrors`, `Idempotent Generation`, `Construction` | Demo Data Generation Constraints |
-| 4 | [env-su-guard-silently-passes-in-transactioncase.md](backend/env-su-guard-silently-passes-in-transactioncase.md) | 🔴 Critical | All | `testing`, `TransactionCase`, `with_user`, `superuser`, `env.su` | A Guard With an `env.su` Bypass Silently Passes Every Test — `TransactionCase` Runs as the Superuser |
-| 5 | [int-cast-on-config-parameter-crashes-on-human-input.md](backend/int-cast-on-config-parameter-crashes-on-human-input.md) | 🔴 Critical | All | `ir.config_parameter`, `settings`, `robustness`, `valueerror`, `defensive-coding` | A bare int() on an ir.config_parameter Crashes the Whole Feature on Human-Typed Input |
-| 6 | [ksa-zatca-profit-margin-scheme-consignment.md](backend/ksa-zatca-profit-margin-scheme-consignment.md) | 🟡 Medium | `17.0`, `18.0`, `19.0`, `... | `ksa`, `zatca`, `profit`, `margin`, `scheme` | KSA ZATCA Profit Margin Scheme (Art. 48) & Consignment VAT in Odoo |
-| 7 | [l10n-sa-zatca-qr-empty-on-existing-company-fiscal-country.md](backend/l10n-sa-zatca-qr-empty-on-existing-company-fiscal-country.md) | 🔴 Critical | 16, 17, 18, 19 | `l10n_sa`, `zatca`, `qr_code`, `account_fiscal_country_id`, `account.move` | ZATCA QR Code (`l10n_sa_qr_code_str`) Empty When Retrofitting `l10n_sa` onto Existing Company with Posted Entries |
-| 8 | [leave-probation-policy-multicontract-and-timezone.md](backend/leave-probation-policy-multicontract-and-timezone.md) | 🟡 Medium | 16, 17, 18, 19 | `hr_holidays`, `leave_policy`, `probation`, `hr_version`, `timezone` | Leave Probation Policy — False Positives from Contract Renewals, Migrated Data and UTC Shift |
-| 9 | [new-constraint-breaking-demo-silently-disables-it-then-upgrade-mass-deletes.md](backend/new-constraint-breaking-demo-silently-disables-it-then-upgrade-mass-deletes.md) | 🔴 Critical | 16, 17, 18 | `api.constrains`, `demo-data`, `_process_end`, `ir.model.data`, `upgrade` | A New Constraint That Breaks Demo Data Silently Disables It — Then the Next Upgrade Mass-Deletes |
-| 10 | [odoo18-stock-account-transit-ignores-location-valuation-accounts.md](backend/odoo18-stock-account-transit-ignores-location-valuation-accounts.md) | 🔴 Critical | 18 | `stock_account`, `intercompany`, `transit`, `valuation`, `avco` | Intercompany Transit Transfers Ignore Location Valuation Accounts & Cause Cross-Company AVCO Mismatches |
-| 11 | [odoo19-jsonrpc-dispatch-and-composite-domains.md](backend/odoo19-jsonrpc-dispatch-and-composite-domains.md) | 🔴 Critical | 19 | `odoo19`, `jsonrpc`, `dispatcher`, `domain`, `search` | Odoo 19 JSON-RPC Dispatcher Param Extraction & Multi-Attribute Composite Domain Normalization |
-| 12 | [public-token-api-must-grade-and-score-server-side.md](backend/public-token-api-must-grade-and-score-server-side.md) | 🔴 Critical | All | `controllers`, `rest-api`, `auth`, `public`, `token` | A Public-Token REST API Must Grade and Score Server-Side — the Client Number Is Never a Fact |
-| 13 | [scoped-device-tokens-for-mobile-api-native-bearer-needs-global-keys.md](backend/scoped-device-tokens-for-mobile-api-native-bearer-needs-global-keys.md) | 🟡 Medium | 19 (bearer method); apike... | `auth`, `bearer`, `res.users.apikeys`, `mobile`, `rest-api` | Mobile-API device tokens: Odoo 19's native bearer auth only accepts GLOBAL api keys — build a scoped auth method instead |
-| 14 | [server-action-code-forbids-attribute-assignment.md](backend/server-action-code-forbids-attribute-assignment.md) | 🟡 Medium | All | `ir.actions.server`, `safe_eval`, `data-files`, `install-failure` | `safe_eval` in a Server Action Forbids Attribute Assignment (`STORE_ATTR`) |
-| 15 | [testing-access-error-base-group-user.md](backend/testing-access-error-base-group-user.md) | 🔴 Critical | All | `Testing`, `Security`, `Groups`, `AccessError`, `Users` | Testing Access Errors: Missing base.group_user |
-| 16 | [testing-custom-accounting-with-accounttestinvoicingcommon.md](backend/testing-custom-accounting-with-accounttestinvoicingcommon.md) | 🟡 Medium | 16, 17, 18, 19 | `testing`, `account`, `AccountTestInvoicingCommon`, `payment_state`, `message_post` | Testing custom accounting code: `AccountTestInvoicingCommon` gotchas (groups, author email, payment_state) |
-| 17 | [testing-projects-contract-constraints.md](backend/testing-projects-contract-constraints.md) | 🟡 Medium | 17.0+ | `Testing`, `Constraints`, `Construction Project`, `Contract Owner` | Testing Projects with Contract Constraints |
-| 18 | [tests-that-assume-an-empty-database-cannot-run-at-the-client.md](backend/tests-that-assume-an-empty-database-cannot-run-at-the-client.md) | 🟡 Medium | All | `testing`, `TransactionCase`, `constraints`, `deployment` | Tests That Assume an Empty Database Cannot Be Run Where They Matter |
-| 19 | [unity-odoo-rest-auth-and-timescale-deadlock.md](backend/unity-odoo-rest-auth-and-timescale-deadlock.md) | 🟡 Medium | 18, 19 | `unity`, `rest-api`, `authentication`, `timescale`, `mobile` | Unity-Odoo REST API Auth Contract & TimeScale Freeze Prevention |
-| 20 | [unity-offline-queue-persistence-and-idempotency.md](backend/unity-offline-queue-persistence-and-idempotency.md) | 🔴 Critical | 18, 19 | `unity`, `odoo19`, `rest-api`, `offline-persistence`, `idempotency` | Unity-to-Odoo Offline Queue Persistence and Idempotency Architecture |
-| 21 | [wht_progress_invoices.md](backend/wht_progress_invoices.md) | 🟢 Low | 15, 16, 17 | `WHT`, `Progress Invoices`, `Construction`, `Taxes` | Withholding Tax (WHT) on Subcontractor Progress Invoices |
-| 22 | [zkteco-adms-push-biometric-attendance-integration.md](backend/zkteco-adms-push-biometric-attendance-integration.md) | 🔴 Critical | 16, 17, 18, 19 | `zkteco`, `biometric`, `adms`, `iclock`, `attendance` | ZKTeco Native ADMS / IClock Push Protocol Direct Integration with Odoo Attendance |
-| 23 | [zkteco-biotime-central-rest-api-cloud-odoo.md](backend/zkteco-biotime-central-rest-api-cloud-odoo.md) | 🔴 Critical | 16, 17, 18, 19 | `zkteco`, `biotime`, `hr_attendance`, `odoo.sh`, `biometric` | Cloud Odoo.sh Biometric Attendance Sync via Central ZKTeco BioTime REST API vs Direct TCP 4370 |
-| 24 | [zkteco-offline-excel-usb-attendance-import.md](backend/zkteco-offline-excel-usb-attendance-import.md) | 🔴 Critical | 16, 17, 18, 19 | `zkteco`, `biometric`, `excel-import`, `usb-attendance`, `hr_attendance` | ZKTeco Offline USB Excel & DAT Attendance Import with Auto-Linking and Open-Session Safety |
+| 4 | [eg_payroll_calendar_days_unpaid_leave_5day_schedule.md](backend/eg_payroll_calendar_days_unpaid_leave_5day_schedule.md) | 🔴 Critical | 17, 18, 19 | `hr_payroll`, `l10n_eg_hr_payroll`, `hr_leave`, `hr_work_entry`, `LEAVE90` | Egyptian 30-Day Payroll: Calendar-Day Unpaid/Sick Leave Under-Deducts Weekends on 5-Day Working Schedules |
+| 5 | [env-su-guard-silently-passes-in-transactioncase.md](backend/env-su-guard-silently-passes-in-transactioncase.md) | 🔴 Critical | All | `testing`, `TransactionCase`, `with_user`, `superuser`, `env.su` | A Guard With an `env.su` Bypass Silently Passes Every Test — `TransactionCase` Runs as the Superuser |
+| 6 | [int-cast-on-config-parameter-crashes-on-human-input.md](backend/int-cast-on-config-parameter-crashes-on-human-input.md) | 🔴 Critical | All | `ir.config_parameter`, `settings`, `robustness`, `valueerror`, `defensive-coding` | A bare int() on an ir.config_parameter Crashes the Whole Feature on Human-Typed Input |
+| 7 | [ksa-zatca-profit-margin-scheme-consignment.md](backend/ksa-zatca-profit-margin-scheme-consignment.md) | 🟡 Medium | `17.0`, `18.0`, `19.0`, `... | `ksa`, `zatca`, `profit`, `margin`, `scheme` | KSA ZATCA Profit Margin Scheme (Art. 48) & Consignment VAT in Odoo |
+| 8 | [l10n-sa-zatca-qr-empty-on-existing-company-fiscal-country.md](backend/l10n-sa-zatca-qr-empty-on-existing-company-fiscal-country.md) | 🔴 Critical | 16, 17, 18, 19 | `l10n_sa`, `zatca`, `qr_code`, `account_fiscal_country_id`, `account.move` | ZATCA QR Code (`l10n_sa_qr_code_str`) Empty When Retrofitting `l10n_sa` onto Existing Company with Posted Entries |
+| 9 | [leave-probation-policy-multicontract-and-timezone.md](backend/leave-probation-policy-multicontract-and-timezone.md) | 🟡 Medium | 16, 17, 18, 19 | `hr_holidays`, `leave_policy`, `probation`, `hr_version`, `timezone` | Leave Probation Policy — False Positives from Contract Renewals, Migrated Data and UTC Shift |
+| 10 | [new-constraint-breaking-demo-silently-disables-it-then-upgrade-mass-deletes.md](backend/new-constraint-breaking-demo-silently-disables-it-then-upgrade-mass-deletes.md) | 🔴 Critical | 16, 17, 18 | `api.constrains`, `demo-data`, `_process_end`, `ir.model.data`, `upgrade` | A New Constraint That Breaks Demo Data Silently Disables It — Then the Next Upgrade Mass-Deletes |
+| 11 | [odoo18-stock-account-transit-ignores-location-valuation-accounts.md](backend/odoo18-stock-account-transit-ignores-location-valuation-accounts.md) | 🔴 Critical | 18 | `stock_account`, `intercompany`, `transit`, `valuation`, `avco` | Intercompany Transit Transfers Ignore Location Valuation Accounts & Cause Cross-Company AVCO Mismatches |
+| 12 | [odoo19-jsonrpc-dispatch-and-composite-domains.md](backend/odoo19-jsonrpc-dispatch-and-composite-domains.md) | 🔴 Critical | 19 | `odoo19`, `jsonrpc`, `dispatcher`, `domain`, `search` | Odoo 19 JSON-RPC Dispatcher Param Extraction & Multi-Attribute Composite Domain Normalization |
+| 13 | [public-token-api-must-grade-and-score-server-side.md](backend/public-token-api-must-grade-and-score-server-side.md) | 🔴 Critical | All | `controllers`, `rest-api`, `auth`, `public`, `token` | A Public-Token REST API Must Grade and Score Server-Side — the Client Number Is Never a Fact |
+| 14 | [scoped-device-tokens-for-mobile-api-native-bearer-needs-global-keys.md](backend/scoped-device-tokens-for-mobile-api-native-bearer-needs-global-keys.md) | 🟡 Medium | 19 (bearer method); apike... | `auth`, `bearer`, `res.users.apikeys`, `mobile`, `rest-api` | Mobile-API device tokens: Odoo 19's native bearer auth only accepts GLOBAL api keys — build a scoped auth method instead |
+| 15 | [server-action-code-forbids-attribute-assignment.md](backend/server-action-code-forbids-attribute-assignment.md) | 🟡 Medium | All | `ir.actions.server`, `safe_eval`, `data-files`, `install-failure` | `safe_eval` in a Server Action Forbids Attribute Assignment (`STORE_ATTR`) |
+| 16 | [testing-access-error-base-group-user.md](backend/testing-access-error-base-group-user.md) | 🔴 Critical | All | `Testing`, `Security`, `Groups`, `AccessError`, `Users` | Testing Access Errors: Missing base.group_user |
+| 17 | [testing-custom-accounting-with-accounttestinvoicingcommon.md](backend/testing-custom-accounting-with-accounttestinvoicingcommon.md) | 🟡 Medium | 16, 17, 18, 19 | `testing`, `account`, `AccountTestInvoicingCommon`, `payment_state`, `message_post` | Testing custom accounting code: `AccountTestInvoicingCommon` gotchas (groups, author email, payment_state) |
+| 18 | [testing-projects-contract-constraints.md](backend/testing-projects-contract-constraints.md) | 🟡 Medium | 17.0+ | `Testing`, `Constraints`, `Construction Project`, `Contract Owner` | Testing Projects with Contract Constraints |
+| 19 | [tests-that-assume-an-empty-database-cannot-run-at-the-client.md](backend/tests-that-assume-an-empty-database-cannot-run-at-the-client.md) | 🟡 Medium | All | `testing`, `TransactionCase`, `constraints`, `deployment` | Tests That Assume an Empty Database Cannot Be Run Where They Matter |
+| 20 | [unity-odoo-rest-auth-and-timescale-deadlock.md](backend/unity-odoo-rest-auth-and-timescale-deadlock.md) | 🟡 Medium | 18, 19 | `unity`, `rest-api`, `authentication`, `timescale`, `mobile` | Unity-Odoo REST API Auth Contract & TimeScale Freeze Prevention |
+| 21 | [unity-offline-queue-persistence-and-idempotency.md](backend/unity-offline-queue-persistence-and-idempotency.md) | 🔴 Critical | 18, 19 | `unity`, `odoo19`, `rest-api`, `offline-persistence`, `idempotency` | Unity-to-Odoo Offline Queue Persistence and Idempotency Architecture |
+| 22 | [wht_progress_invoices.md](backend/wht_progress_invoices.md) | 🟢 Low | 15, 16, 17 | `WHT`, `Progress Invoices`, `Construction`, `Taxes` | Withholding Tax (WHT) on Subcontractor Progress Invoices |
+| 23 | [zkteco-adms-push-biometric-attendance-integration.md](backend/zkteco-adms-push-biometric-attendance-integration.md) | 🔴 Critical | 16, 17, 18, 19 | `zkteco`, `biometric`, `adms`, `iclock`, `attendance` | ZKTeco Native ADMS / IClock Push Protocol Direct Integration with Odoo Attendance |
+| 24 | [zkteco-biotime-central-rest-api-cloud-odoo.md](backend/zkteco-biotime-central-rest-api-cloud-odoo.md) | 🔴 Critical | 16, 17, 18, 19 | `zkteco`, `biotime`, `hr_attendance`, `odoo.sh`, `biometric` | Cloud Odoo.sh Biometric Attendance Sync via Central ZKTeco BioTime REST API vs Direct TCP 4370 |
+| 25 | [zkteco-offline-excel-usb-attendance-import.md](backend/zkteco-offline-excel-usb-attendance-import.md) | 🔴 Critical | 16, 17, 18, 19 | `zkteco`, `biometric`, `excel-import`, `usb-attendance`, `hr_attendance` | ZKTeco Offline USB Excel & DAT Attendance Import with Auto-Linking and Open-Session Safety |
 
 ### Security, ACLs & Multi-Company
 
@@ -708,7 +709,7 @@ odoo-knowledge/
 ├── orm/                    ← 204 entries
 ├── views/                  ← 80 entries
 ├── frontend/               ← 12 entries
-├── backend/                ← 24 entries
+├── backend/                ← 25 entries
 ├── security/               ← 40 entries
 ├── performance/            ← 8 entries
 ├── upgrade/                ← 33 entries
@@ -719,7 +720,7 @@ odoo-knowledge/
 └── cross_platform/         ← 20 entries
 ```
 
-- **Total Indexed Entries:** 531 (511 Odoo ERP + 20 Cross-Platform R&D)
+- **Total Indexed Entries:** 532 (512 Odoo ERP + 20 Cross-Platform R&D)
 - **Last Synchronized:** 2026-12-01
 - **Lead Author & Maintainer:** ENG/Gamal Mansour
 - **Contributors:** ENG/Gamal Mansour, ENG/Mohamed Saber, ENG/Mohamed Hamdy
