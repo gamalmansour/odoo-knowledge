@@ -28,7 +28,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 
 ## 📂 Repository Architecture & Categories
 
-### Part I — Odoo ERP Core & Enterprise Architecture (516 Entries)
+### Part I — Odoo ERP Core & Enterprise Architecture (517 Entries)
 
 | Category | Folder | Entries | Scope |
 |---|---|---:|---|
@@ -36,7 +36,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 | **[Database & PostgreSQL](#database-postgresql)** | `database/` | **5** | PostgreSQL administration, ownership (`datdba`), schema privileges, safe truncation, and DB lifecycle |
 | **[ORM, Models & Business Logic](#orm-models-business-logic)** | `orm/` | **204** | Models, fields, `@api.depends`, `@api.constrains`, CRUD overrides, and accounting/stock/HR domain logic |
 | **[Views, QWeb Reports & Actions](#views-qweb-reports-actions)** | `views/` | **81** | XML views (Form, List, Kanban, Search, Gantt), QWeb PDF layouts, window actions, and XPath |
-| **[Frontend, OWL & POS UI](#frontend-owl-pos-ui)** | `frontend/` | **12** | OWL 2/3 components, JavaScript widgets, POS screens, Portal JS, and WebGL/Canvas client actions |
+| **[Frontend, OWL & POS UI](#frontend-owl-pos-ui)** | `frontend/` | **13** | OWL 2/3 components, JavaScript widgets, POS screens, Portal JS, and WebGL/Canvas client actions |
 | **[Backend, Controllers, APIs & Testing](#backend-controllers-apis-testing)** | `backend/` | **28** | HTTP/JSON-RPC controllers, REST auth, `TransactionCase`/`HttpCase` testing, server actions, and hardware bridges |
 | **[Security, ACLs & Multi-Company](#security-acls-multi-company)** | `security/` | **40** | Access rights (`ir.model.access.csv` / `ir.access.csv`), record rules (`ir.rule`), groups, and multi-company isolation |
 | **[Performance & Query Optimization](#performance-query-optimization)** | `performance/` | **8** | SQL profiling, N+1 prevention, batch engines, PostgreSQL window functions, and caching |
@@ -424,22 +424,23 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 
 ### Frontend, OWL & POS UI
 
-> **Folder:** `frontend/` · **Entries:** 12 · OWL 2/3 components, JavaScript widgets, POS screens, Portal JS, and WebGL/Canvas client actions
+> **Folder:** `frontend/` · **Entries:** 13 · OWL 2/3 components, JavaScript widgets, POS screens, Portal JS, and WebGL/Canvas client actions
 
 | # | File | Severity | Versions | Tags | Summary |
 |---:|---|---|---|---|---|
 | 1 | [less-file-in-assets-fails-bundle-compile-lessc-missing.md](frontend/less-file-in-assets-fails-bundle-compile-lessc-missing.md) | 🔴 Critical | 16, 17, 18 | `assets`, `lessc`, `scss`, `web.assets_web`, `bundle` | Legacy .less Files in web.assets Crash Bundle Compilation with Missing 'lessc' |
 | 2 | [odoo18-form-compiler-dynamic-notebook-tab-titles.md](frontend/odoo18-form-compiler-dynamic-notebook-tab-titles.md) | 🟡 Medium | 18 (OWL 2) | `owl`, `FormCompiler`, `compileNotebook`, `notebook`, `tabs` | Dynamic Notebook Page Tab Titles in Odoo 18 OWL via FormCompiler Patch |
-| 3 | [owl-client-action-props-missing-odoo19.md](frontend/owl-client-action-props-missing-odoo19.md) | 🟡 Medium | 19 | `owl`, `client-action`, `odoo-19`, `props` | OWL 2 Client Actions Empty/Blank View in Odoo 19 |
-| 4 | [owl-client-action-scrolling.md](frontend/owl-client-action-scrolling.md) | 🟡 Medium | 16.0, 17.0, 18.0 | `#owl`, `#client-action`, `#dashboard`, `#css`, `#scrolling` | OWL Client Action Scrolling Issue |
-| 5 | [owl-hide-discuss-messaging-menu-systray-odoo18.md](frontend/owl-hide-discuss-messaging-menu-systray-odoo18.md) | 🟡 Medium | 17, 18 | `owl`, `systray`, `mail`, `messaging_menu`, `discuss` | Hiding Heavy Discuss Notifications Systray Widget (`mail.messaging_menu`) in Odoo 18 OWL |
-| 6 | [owl-kanban-form-crash-invisible-fields.md](frontend/owl-kanban-form-crash-invisible-fields.md) | 🔴 Critical | V16, V17, V18, V19 | `owl`, `kanban`, `form`, `crash`, `invisible` | OWL Form View Crash on Kanban Navigation |
-| 7 | [owl-tesc-renders-false-and-per-component-helper-scope.md](frontend/owl-tesc-renders-false-and-per-component-helper-scope.md) | 🟡 Medium | 16, 17, 18, 19 | `owl`, `qweb`, `t-esc`, `many2one`, `client-action` | OWL `t-esc` Renders Literal "false" for Empty Odoo Fields, and Template Helpers Are Per-Component |
-| 8 | [owl_action_layout_hidden.md](frontend/owl_action_layout_hidden.md) | 🟡 Medium | 17 | `owl`, `action`, `layout`, `frontend` | OWL Action Component Hidden Under Navbar (Odoo 17+) |
-| 9 | [portal_js_counter_null_error.md](frontend/portal_js_counter_null_error.md) | 🔴 Critical | 16.0+ | `portal`, `counter`, `null`, `error` | Portal JS TypeError: Cannot set properties of null (setting 'textContent') |
-| 10 | [pos_js_missing_rpcerror_import.md](frontend/pos_js_missing_rpcerror_import.md) | 🔴 Critical | 18 | `frontend`, `pos`, `javascript`, `import`, `rpcerror` | POS JS Missing RPCError Import |
-| 11 | [pwa-phaser-chromakey-texture-atlas-pipeline.md](frontend/pwa-phaser-chromakey-texture-atlas-pipeline.md) | 🟡 Medium | 16, 17, 18, 19, All | `pwa`, `phaser`, `chromakey`, `texture-atlas`, `3d-art` | Phaser Texture Atlas & AI 3D Asset Pipeline in Odoo PWAs |
-| 12 | [threejs-webgl-lifecycle-memory-leak-owl-component.md](frontend/threejs-webgl-lifecycle-memory-leak-owl-component.md) | 🔴 Critical | 17, 18, 19 | `owl`, `threejs`, `webgl`, `memory-leak`, `billboard-sprites` | Three.js WebGL Lifecycle Management and Billboard Sprites in OWL Client Actions |
+| 3 | [odoo20_owl3_proxy_requires_t_model_proxy.md](frontend/odoo20_owl3_proxy_requires_t_model_proxy.md) | 🔴 Critical | 20 | `odoo20`, `owl3`, `proxy`, `t-model`, `t-model.proxy` | Odoo 20.0 OWL 3 `proxy()` State Requires `t-model.proxy` Instead of `t-model` |
+| 4 | [owl-client-action-props-missing-odoo19.md](frontend/owl-client-action-props-missing-odoo19.md) | 🟡 Medium | 19 | `owl`, `client-action`, `odoo-19`, `props` | OWL 2 Client Actions Empty/Blank View in Odoo 19 |
+| 5 | [owl-client-action-scrolling.md](frontend/owl-client-action-scrolling.md) | 🟡 Medium | 16.0, 17.0, 18.0 | `#owl`, `#client-action`, `#dashboard`, `#css`, `#scrolling` | OWL Client Action Scrolling Issue |
+| 6 | [owl-hide-discuss-messaging-menu-systray-odoo18.md](frontend/owl-hide-discuss-messaging-menu-systray-odoo18.md) | 🟡 Medium | 17, 18 | `owl`, `systray`, `mail`, `messaging_menu`, `discuss` | Hiding Heavy Discuss Notifications Systray Widget (`mail.messaging_menu`) in Odoo 18 OWL |
+| 7 | [owl-kanban-form-crash-invisible-fields.md](frontend/owl-kanban-form-crash-invisible-fields.md) | 🔴 Critical | V16, V17, V18, V19 | `owl`, `kanban`, `form`, `crash`, `invisible` | OWL Form View Crash on Kanban Navigation |
+| 8 | [owl-tesc-renders-false-and-per-component-helper-scope.md](frontend/owl-tesc-renders-false-and-per-component-helper-scope.md) | 🟡 Medium | 16, 17, 18, 19 | `owl`, `qweb`, `t-esc`, `many2one`, `client-action` | OWL `t-esc` Renders Literal "false" for Empty Odoo Fields, and Template Helpers Are Per-Component |
+| 9 | [owl_action_layout_hidden.md](frontend/owl_action_layout_hidden.md) | 🟡 Medium | 17 | `owl`, `action`, `layout`, `frontend` | OWL Action Component Hidden Under Navbar (Odoo 17+) |
+| 10 | [portal_js_counter_null_error.md](frontend/portal_js_counter_null_error.md) | 🔴 Critical | 16.0+ | `portal`, `counter`, `null`, `error` | Portal JS TypeError: Cannot set properties of null (setting 'textContent') |
+| 11 | [pos_js_missing_rpcerror_import.md](frontend/pos_js_missing_rpcerror_import.md) | 🔴 Critical | 18 | `frontend`, `pos`, `javascript`, `import`, `rpcerror` | POS JS Missing RPCError Import |
+| 12 | [pwa-phaser-chromakey-texture-atlas-pipeline.md](frontend/pwa-phaser-chromakey-texture-atlas-pipeline.md) | 🟡 Medium | 16, 17, 18, 19, All | `pwa`, `phaser`, `chromakey`, `texture-atlas`, `3d-art` | Phaser Texture Atlas & AI 3D Asset Pipeline in Odoo PWAs |
+| 13 | [threejs-webgl-lifecycle-memory-leak-owl-component.md](frontend/threejs-webgl-lifecycle-memory-leak-owl-component.md) | 🔴 Critical | 17, 18, 19 | `owl`, `threejs`, `webgl`, `memory-leak`, `billboard-sprites` | Three.js WebGL Lifecycle Management and Billboard Sprites in OWL Client Actions |
 
 ### Backend, Controllers, APIs & Testing
 
@@ -712,7 +713,7 @@ odoo-knowledge/
 ├── database/               ← 5 entries
 ├── orm/                    ← 204 entries
 ├── views/                  ← 81 entries
-├── frontend/               ← 12 entries
+├── frontend/               ← 13 entries
 ├── backend/                ← 28 entries
 ├── security/               ← 40 entries
 ├── performance/            ← 8 entries
@@ -724,8 +725,8 @@ odoo-knowledge/
 └── cross_platform/         ← 20 entries
 ```
 
-- **Total Indexed Entries:** 536 (516 Odoo ERP + 20 Cross-Platform R&D)
-- **Last Synchronized:** 2026-12-01
+- **Total Indexed Entries:** 537 (517 Odoo ERP + 20 Cross-Platform R&D)
+- **Last Synchronized:** 2026-12-02
 - **Lead Author & Maintainer:** ENG/Gamal Mansour
 - **Contributors:** ENG/Gamal Mansour, ENG/Mohamed Saber, ENG/Mohamed Hamdy
 
