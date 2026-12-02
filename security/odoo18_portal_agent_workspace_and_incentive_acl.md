@@ -37,6 +37,10 @@
    user_id = fields.Many2one(
        domain="['|', ('share', '=', False), ('gm_is_portal_agent', '=', True)]",
    )
+
+   # crm.team / crm.team.member & kpis.overview._cron_create_missing_cards()
+   # Relax ('share', '=', False) to ['|', ('share', '=', False), ('gm_is_portal_agent', '=', True)]
+   # so Portal Agents can be added to Sales Teams, receive lead distribution, and get KPI Overview cards.
    ```
 2. **Odoo 18 `portal.portal_my_home` XPath:**
    ```xml
