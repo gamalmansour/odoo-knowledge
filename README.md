@@ -421,6 +421,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 | 79 | [xml-load-order-manifest.md](views/xml-load-order-manifest.md) | 🔴 Critical | All | `manifest`, `xml`, `load order`, `parent menu`, `external id` | Manifest XML File Load Order Issues (External ID not found) |
 | 80 | [xml_syntax_error_javascript_ampersand.md](views/xml_syntax_error_javascript_ampersand.md) | 🔴 Critical | All | `qweb`, `xml`, `javascript`, `syntax error` | XML Syntax Error due to JavaScript && in QWeb |
 | 81 | [xpath-string-attribute-not-a-valid-inheritance-selector.md](views/xpath-string-attribute-not-a-valid-inheritance-selector.md) | 🟡 Medium | 16, 17, 18, 19 | `views`, `xpath`, `inheritance`, `string`, `selector` | `View inheritance may not use attribute 'string' as a selector` — xpath on `group[@string=...]` Aborts the Whole Module |
+| 82 | [odoo19-nested-group-crushes-inner-group-grid.md](views/odoo19-nested-group-crushes-inner-group-grid.md) | 🔴 Critical | 17, 18, 19 | `views`, `owl`, `form-compiler`, `group`, `o_inner_group`, `odoo19` | Odoo 19 OWL FormCompiler: Nested `<group>` Inside `.o_inner_group` Crushes Sibling Fields into Vertical Stack |
 
 ### Frontend, OWL & POS UI
 
@@ -714,7 +715,7 @@ odoo-knowledge/
 ├── setup/                  ← 48 entries
 ├── database/               ← 5 entries
 ├── orm/                    ← 204 entries
-├── views/                  ← 81 entries
+├── views/                  ← 82 entries
 ├── frontend/               ← 13 entries
 ├── backend/                ← 29 entries
 ├── security/               ← 41 entries
