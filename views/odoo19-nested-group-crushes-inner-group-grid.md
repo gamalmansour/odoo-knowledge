@@ -81,6 +81,8 @@ for ng in contract_g.xpath("./group"):
 
 - **Multiple culprits:** Fixing only one module's `<group class="o_row">` is not enough if a second module (e.g., `warning_employee`) also injects a nested `<group>` into the same parent `<group>`. Always check `get_view()['arch']` with `xpath("./group")` until the count is **0**.
 - **Odoo 19 `hr.contract` → `hr.version` migration:** Many legacy Odoo 15/16 `hr.contract` form inheritances were ported into `hr.employee`'s `payroll_information` tab; inspect every migrated view that uses `//page[@name='payroll_information']`.
+- **Companion 1-Cell Grid Shift (`<div class="o_row">` containing `<label>`):** Never put `<label for="x"/>` *inside* `<div class="o_row">` inside an `.o_inner_group` (e.g., `<div class="o_row"><label for="arabic_name"/><field name="arabic_name"/></div>`). The `<div>` occupies **1 grid cell** instead of 2 (`[label, input]`), silently shifting **every subsequent label/value pair in the entire group off by 1 column**. Always put `<label>` as a sibling *before* `<div class="o_row">`, or use a plain `<field name="..."/>`.
+- **Playwright Below-the-Fold Trap:** In Odoo 19 Enterprise, `.o_content` is the scrollable container (`overflow: auto`), not `document.body`. `page.screenshot(full_page=True)` only captures the top viewport — always audit `.o_inner_group` children via DOM geometry (`.o_wrap_label` vs `.o_wrap_input` `top`/`right` coordinates) AND scroll `.o_content` before capturing long forms.
 
 ## Verification
 
