@@ -28,7 +28,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 
 ## 📂 Repository Architecture & Categories
 
-### Part I — Odoo ERP Core & Enterprise Architecture (517 Entries)
+### Part I — Odoo ERP Core & Enterprise Architecture (518 Entries)
 
 | Category | Folder | Entries | Scope |
 |---|---|---:|---|
@@ -38,7 +38,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 | **[Views, QWeb Reports & Actions](#views-qweb-reports-actions)** | `views/` | **81** | XML views (Form, List, Kanban, Search, Gantt), QWeb PDF layouts, window actions, and XPath |
 | **[Frontend, OWL & POS UI](#frontend-owl-pos-ui)** | `frontend/` | **13** | OWL 2/3 components, JavaScript widgets, POS screens, Portal JS, and WebGL/Canvas client actions |
 | **[Backend, Controllers, APIs & Testing](#backend-controllers-apis-testing)** | `backend/` | **28** | HTTP/JSON-RPC controllers, REST auth, `TransactionCase`/`HttpCase` testing, server actions, and hardware bridges |
-| **[Security, ACLs & Multi-Company](#security-acls-multi-company)** | `security/` | **40** | Access rights (`ir.model.access.csv` / `ir.access.csv`), record rules (`ir.rule`), groups, and multi-company isolation |
+| **[Security, ACLs & Multi-Company](#security-acls-multi-company)** | `security/` | **41** | Access rights (`ir.model.access.csv` / `ir.access.csv`), record rules (`ir.rule`), groups, and multi-company isolation |
 | **[Performance & Query Optimization](#performance-query-optimization)** | `performance/` | **8** | SQL profiling, N+1 prevention, batch engines, PostgreSQL window functions, and caching |
 | **[Upgrades & Version Migrations](#upgrades-version-migrations)** | `upgrade/` | **33** | Version migrations (Odoo 15 → 20), breaking API changes, and code replacement cookbooks |
 | **[Data Migration & ETL Imports](#data-migration-etl-imports)** | `data_migration/` | **4** | Complex Excel/CSV imports, header auto-mapping, relational resolution, and barcode/product ETL |
@@ -479,7 +479,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 
 ### Security, ACLs & Multi-Company
 
-> **Folder:** `security/` · **Entries:** 40 · Access rights (`ir.model.access.csv` / `ir.access.csv`), record rules (`ir.rule`), groups, and multi-company isolation
+> **Folder:** `security/` · **Entries:** 41 · Access rights (`ir.model.access.csv` / `ir.access.csv`), record rules (`ir.rule`), groups, and multi-company isolation
 
 | # | File | Severity | Versions | Tags | Summary |
 |---:|---|---|---|---|---|
@@ -501,28 +501,29 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 | 16 | [noupdate-group-change-never-reaches-existing-databases.md](security/noupdate-group-change-never-reaches-existing-databases.md) | 🔴 Critical | All | `res.groups`, `implied_ids`, `noupdate`, `migrations`, `access-rights` | A Group Change in a noupdate="1" File Ships in Source but Never Reaches Existing Databases |
 | 17 | [odoo-external-bot-jsonrpc-user-scoped-execution-and-pin-linking.md](security/odoo-external-bot-jsonrpc-user-scoped-execution-and-pin-linking.md) | 🔴 Critical | 15, 16, 17, 18, 19 | `security`, `jsonrpc`, `with_user`, `hr.employee`, `res.users` | Odoo: External Bot / JSON-RPC User-Scoped Execution (`with_user`) & Triple-Fallback Identity Linking |
 | 18 | [odoo-hr-employee-public-profile-access-error-custom-fields.md](security/odoo-hr-employee-public-profile-access-error-custom-fields.md) | 🔴 Critical | 13, 14, 15, 16, 17, 18, 19 | `hr`, `hr.employee`, `hr.employee.public`, `access-error`, `time-off` | Odoo: Custom Fields on hr.employee Trigger Public Profile AccessError If Missing groups |
-| 19 | [odoo19-hide-cost-parent-store-and-menu-hiding.md](security/odoo19-hide-cost-parent-store-and-menu-hiding.md) | 🔴 Critical | 18, 19 | `hide_cost`, `standard_price`, `groups`, `seller_ids`, `parent_store` | Odoo 19 Field-Level Cost Hiding (`groups=`), `seller_ids` Context Trap, `_parent_store`, and Per-User Menu Hiding |
-| 20 | [odoo19_res_groups_privilege_id.md](security/odoo19_res_groups_privilege_id.md) | 🔴 Critical | 19 | `odoo19`, `security`, `res.groups`, `category_id`, `privilege_id` | Odoo 19 `res.groups` category_id and users Fields Removed |
-| 21 | [openeducat-faculty-rule-locks-exam-admin-and-cross-model-m2o-view-groups.md](security/openeducat-faculty-rule-locks-exam-admin-and-cross-model-m2o-view-groups.md) | 🔴 Critical | 16, 17, 18, 19 | `security`, `ir.rule`, `openeducat`, `group_op_faculty`, `group_op_exam_admin` | OpenEduCat `group_op_faculty` Record Rule Locks Out `group_op_exam_admin` & `sale_order_id` View Group Sync |
-| 22 | [openeducat-portal-ownership-parent-ids-defensive-check.md](security/openeducat-portal-ownership-parent-ids-defensive-check.md) | 🔴 Critical | 16, 17, 18 | `openeducat`, `portal`, `security`, `authorization`, `op.student` | OpenEduCat Portal Authorization: AttributeError on student.parent_ids vs parent_id |
-| 23 | [openeducat-public-form-acl-leak-and-admission-not-null-crash.md](security/openeducat-public-form-acl-leak-and-admission-not-null-crash.md) | 🔴 Critical | 17 (OpenEduCat 17.0; same... | `security`, `ir.model.access`, `group_public`, `group_portal`, `openeducat` | OpenEduCat Public Forms: `group_public` ACL Leaks Every Record, and `op.admission` NOT NULL Fields Crash the Form |
-| 24 | [per-stage-transition-acl-on-kanban-pipelines.md](security/per-stage-transition-acl-on-kanban-pipelines.md) | 🟡 Medium | 15, 16, 17, 18, 19 | `security`, `stage`, `kanban`, `workflow`, `access-rights` | Restricting Who Can Move a Record Into a Kanban Pipeline Stage (Per-Stage Transition ACL) |
-| 25 | [per-user-rule-fields-need-registry-cache-invalidation.md](security/per-user-rule-fields-need-registry-cache-invalidation.md) | 🔴 Critical | 15, 16, 17, 18, 19 | `security`, `ir.rule`, `ormcache`, `clear_cache`, `_get_invalidation_fields` | Per-User Record-Rule Fields Silently Ignore Changes Until Restart — `ir.rule._compute_domain` Is ormcached |
-| 26 | [portal-controller-sudo-browse-bypasses-record-rules-idor.md](security/portal-controller-sudo-browse-bypasses-record-rules-idor.md) | 🔴 Critical | All | `security`, `portal`, `controller`, `sudo`, `ir.rule` | Portal Controller `sudo().browse()` Bypasses Record Rules → IDOR |
-| 27 | [portal-hr-leave-create-compute-duration-access-error-odoo19.md](security/portal-hr-leave-create-compute-duration-access-error-odoo19.md) | 🔴 Critical | 19 | `hr.leave`, `portal`, `resource.calendar.attendance`, `_compute_duration`, `AccessError` | Odoo 19 `hr.leave.create()` Calling `_compute_duration()` Under Portal User Raises `AccessError` on `resource.calendar.attendan... |
-| 28 | [portal-hr-module-architecture.md](security/portal-hr-module-architecture.md) | 🟡 Medium | All | `portal`, `module`, `architecture` | Exposing Internal HR Models to Portal Users |
-| 29 | [portal-ir-attachment-access-token-placeholder.md](security/portal-ir-attachment-access-token-placeholder.md) | 🟡 Medium | 17, 18, 19 | `portal`, `ir.attachment`, `access_token`, `web/image`, `placeholder` | Portal `/web/image/<attachment_id>` Silently Returns Grey Placeholder Without `access_token` |
-| 30 | [portal-savepoint-hidden-form-and-upload-hardening.md](security/portal-savepoint-hidden-form-and-upload-hardening.md) | 🔴 Critical | 17, 18, 19 | `portal`, `savepoint`, `atomicity`, `UserError`, `xss` | Portal Controller Savepoint Atomicity, Hidden Form Templates & Image Upload Hardening (Odoo 19) |
-| 31 | [portal-slide-view-sudo-on-protected-child-one2many.md](security/portal-slide-view-sudo-on-protected-child-one2many.md) | 🔴 Critical | 16, 17, 18, 19 | `website_slides`, `portal`, `403`, `ir.model.access`, `sudo` | Portal `website_slides` `403 Forbidden` When Controller Reads Protected Child One2many Without `sudo()` |
-| 32 | [public-binary-image-route-must-whitelist-model-and-gate-record.md](security/public-binary-image-route-must-whitelist-model-and-gate-record.md) | 🟡 Medium | 16, 17, 18, 19 | `ir.binary`, `image`, `web/image`, `public`, `auth=public` | A public (no-login) image-proxy route needs an explicit model whitelist + record gate, or `/web/image` itself, to avoid IDOR / ... |
-| 33 | [public-user-inactive-res-currency-accesserror.md](security/public-user-inactive-res-currency-accesserror.md) | 🔴 Critical | 15, 16, 17, 18, 19 (or "A... | `security`, `access-rights`, `public-user`, `portal-user`, `qweb` | AccessError: You are not allowed to access 'Currency' (res.currency) records during QWeb rendering |
-| 34 | [purchase-team-visibility-buyer-hijack-and-double-validation.md](security/purchase-team-visibility-buyer-hijack-and-double-validation.md) | 🔴 Critical | 17, 18, 19 | `purchase`, `ir.rule`, `buyer_id`, `double_validation`, `ormcache` | Purchase Personal-Order Record Rule vs `partner.buyer_id` Hijack & Double-Validation Approval Bypass |
-| 35 | [shipped-secret-default-plus-active-dev-gateway-is-a-payment-bypass.md](security/shipped-secret-default-plus-active-dev-gateway-is-a-payment-bypass.md) | 🔴 Critical | All | `security`, `payment`, `webhook`, `hmac`, `ir.config_parameter` | A Shipped Secret Default + an Active Dev Gateway = Full Payment Bypass |
-| 36 | [smart-button-counter-blocks-opening-the-form.md](security/smart-button-counter-blocks-opening-the-form.md) | 🔴 Critical | All | `access-rights`, `smart-button`, `computed-fields`, `search_count`, `sudo` | A Smart-Button Counter Blocks Opening the Form Entirely |
-| 37 | [sod-approval-checks.md](security/sod-approval-checks.md) | 🔴 Critical | All | `security`, `sod`, `approvals`, `workflow` | Segregation of Duties (SoD) in Custom Approval Engines |
-| 38 | [stateless-staff-token-checks-exists-not-active-and-implied-groups.md](security/stateless-staff-token-checks-exists-not-active-and-implied-groups.md) | 🔴 Critical | All | `security`, `jwt`, `rest-api`, `res.users`, `active` | A Stateless Staff Token Outlives Offboarding: `exists()` Is Not `active`, and Groups Imply Each Other |
-| 39 | [stock-barcode-button-security-group.md](security/stock-barcode-button-security-group.md) | 🟢 Low | 17, 18, 19 | `security`, `owl`, `stock_barcode`, `access-rights` | Adding Security Group Access Rights to Stock Barcode OWL Buttons |
-| 40 | [webhook-fail-closed-without-channel-secret-disables-ecommerce.md](security/webhook-fail-closed-without-channel-secret-disables-ecommerce.md) | 🔴 Critical | All | `webhook`, `security`, `salla`, `ecommerce`, `hmac` | E-Commerce Webhook Fail-Closed Secret Enforcement Disables Live Store Subscriptions |
+| 19 | [odoo18_portal_agent_workspace_and_incentive_acl.md](security/odoo18_portal_agent_workspace_and_incentive_acl.md) | 🟡 Medium | 18 | `portal`, `portal_my_home`, `share`, `ir.rule`, `ir.model.access` | Odoo 18 Portal Agent Workspace (`/my/brokerage`) & Tightening Open `base.group_user` Child Model ACLs |
+| 20 | [odoo19-hide-cost-parent-store-and-menu-hiding.md](security/odoo19-hide-cost-parent-store-and-menu-hiding.md) | 🔴 Critical | 18, 19 | `hide_cost`, `standard_price`, `groups`, `seller_ids`, `parent_store` | Odoo 19 Field-Level Cost Hiding (`groups=`), `seller_ids` Context Trap, `_parent_store`, and Per-User Menu Hiding |
+| 21 | [odoo19_res_groups_privilege_id.md](security/odoo19_res_groups_privilege_id.md) | 🔴 Critical | 19 | `odoo19`, `security`, `res.groups`, `category_id`, `privilege_id` | Odoo 19 `res.groups` category_id and users Fields Removed |
+| 22 | [openeducat-faculty-rule-locks-exam-admin-and-cross-model-m2o-view-groups.md](security/openeducat-faculty-rule-locks-exam-admin-and-cross-model-m2o-view-groups.md) | 🔴 Critical | 16, 17, 18, 19 | `security`, `ir.rule`, `openeducat`, `group_op_faculty`, `group_op_exam_admin` | OpenEduCat `group_op_faculty` Record Rule Locks Out `group_op_exam_admin` & `sale_order_id` View Group Sync |
+| 23 | [openeducat-portal-ownership-parent-ids-defensive-check.md](security/openeducat-portal-ownership-parent-ids-defensive-check.md) | 🔴 Critical | 16, 17, 18 | `openeducat`, `portal`, `security`, `authorization`, `op.student` | OpenEduCat Portal Authorization: AttributeError on student.parent_ids vs parent_id |
+| 24 | [openeducat-public-form-acl-leak-and-admission-not-null-crash.md](security/openeducat-public-form-acl-leak-and-admission-not-null-crash.md) | 🔴 Critical | 17 (OpenEduCat 17.0; same... | `security`, `ir.model.access`, `group_public`, `group_portal`, `openeducat` | OpenEduCat Public Forms: `group_public` ACL Leaks Every Record, and `op.admission` NOT NULL Fields Crash the Form |
+| 25 | [per-stage-transition-acl-on-kanban-pipelines.md](security/per-stage-transition-acl-on-kanban-pipelines.md) | 🟡 Medium | 15, 16, 17, 18, 19 | `security`, `stage`, `kanban`, `workflow`, `access-rights` | Restricting Who Can Move a Record Into a Kanban Pipeline Stage (Per-Stage Transition ACL) |
+| 26 | [per-user-rule-fields-need-registry-cache-invalidation.md](security/per-user-rule-fields-need-registry-cache-invalidation.md) | 🔴 Critical | 15, 16, 17, 18, 19 | `security`, `ir.rule`, `ormcache`, `clear_cache`, `_get_invalidation_fields` | Per-User Record-Rule Fields Silently Ignore Changes Until Restart — `ir.rule._compute_domain` Is ormcached |
+| 27 | [portal-controller-sudo-browse-bypasses-record-rules-idor.md](security/portal-controller-sudo-browse-bypasses-record-rules-idor.md) | 🔴 Critical | All | `security`, `portal`, `controller`, `sudo`, `ir.rule` | Portal Controller `sudo().browse()` Bypasses Record Rules → IDOR |
+| 28 | [portal-hr-leave-create-compute-duration-access-error-odoo19.md](security/portal-hr-leave-create-compute-duration-access-error-odoo19.md) | 🔴 Critical | 19 | `hr.leave`, `portal`, `resource.calendar.attendance`, `_compute_duration`, `AccessError` | Odoo 19 `hr.leave.create()` Calling `_compute_duration()` Under Portal User Raises `AccessError` on `resource.calendar.attendan... |
+| 29 | [portal-hr-module-architecture.md](security/portal-hr-module-architecture.md) | 🟡 Medium | All | `portal`, `module`, `architecture` | Exposing Internal HR Models to Portal Users |
+| 30 | [portal-ir-attachment-access-token-placeholder.md](security/portal-ir-attachment-access-token-placeholder.md) | 🟡 Medium | 17, 18, 19 | `portal`, `ir.attachment`, `access_token`, `web/image`, `placeholder` | Portal `/web/image/<attachment_id>` Silently Returns Grey Placeholder Without `access_token` |
+| 31 | [portal-savepoint-hidden-form-and-upload-hardening.md](security/portal-savepoint-hidden-form-and-upload-hardening.md) | 🔴 Critical | 17, 18, 19 | `portal`, `savepoint`, `atomicity`, `UserError`, `xss` | Portal Controller Savepoint Atomicity, Hidden Form Templates & Image Upload Hardening (Odoo 19) |
+| 32 | [portal-slide-view-sudo-on-protected-child-one2many.md](security/portal-slide-view-sudo-on-protected-child-one2many.md) | 🔴 Critical | 16, 17, 18, 19 | `website_slides`, `portal`, `403`, `ir.model.access`, `sudo` | Portal `website_slides` `403 Forbidden` When Controller Reads Protected Child One2many Without `sudo()` |
+| 33 | [public-binary-image-route-must-whitelist-model-and-gate-record.md](security/public-binary-image-route-must-whitelist-model-and-gate-record.md) | 🟡 Medium | 16, 17, 18, 19 | `ir.binary`, `image`, `web/image`, `public`, `auth=public` | A public (no-login) image-proxy route needs an explicit model whitelist + record gate, or `/web/image` itself, to avoid IDOR / ... |
+| 34 | [public-user-inactive-res-currency-accesserror.md](security/public-user-inactive-res-currency-accesserror.md) | 🔴 Critical | 15, 16, 17, 18, 19 (or "A... | `security`, `access-rights`, `public-user`, `portal-user`, `qweb` | AccessError: You are not allowed to access 'Currency' (res.currency) records during QWeb rendering |
+| 35 | [purchase-team-visibility-buyer-hijack-and-double-validation.md](security/purchase-team-visibility-buyer-hijack-and-double-validation.md) | 🔴 Critical | 17, 18, 19 | `purchase`, `ir.rule`, `buyer_id`, `double_validation`, `ormcache` | Purchase Personal-Order Record Rule vs `partner.buyer_id` Hijack & Double-Validation Approval Bypass |
+| 36 | [shipped-secret-default-plus-active-dev-gateway-is-a-payment-bypass.md](security/shipped-secret-default-plus-active-dev-gateway-is-a-payment-bypass.md) | 🔴 Critical | All | `security`, `payment`, `webhook`, `hmac`, `ir.config_parameter` | A Shipped Secret Default + an Active Dev Gateway = Full Payment Bypass |
+| 37 | [smart-button-counter-blocks-opening-the-form.md](security/smart-button-counter-blocks-opening-the-form.md) | 🔴 Critical | All | `access-rights`, `smart-button`, `computed-fields`, `search_count`, `sudo` | A Smart-Button Counter Blocks Opening the Form Entirely |
+| 38 | [sod-approval-checks.md](security/sod-approval-checks.md) | 🔴 Critical | All | `security`, `sod`, `approvals`, `workflow` | Segregation of Duties (SoD) in Custom Approval Engines |
+| 39 | [stateless-staff-token-checks-exists-not-active-and-implied-groups.md](security/stateless-staff-token-checks-exists-not-active-and-implied-groups.md) | 🔴 Critical | All | `security`, `jwt`, `rest-api`, `res.users`, `active` | A Stateless Staff Token Outlives Offboarding: `exists()` Is Not `active`, and Groups Imply Each Other |
+| 40 | [stock-barcode-button-security-group.md](security/stock-barcode-button-security-group.md) | 🟢 Low | 17, 18, 19 | `security`, `owl`, `stock_barcode`, `access-rights` | Adding Security Group Access Rights to Stock Barcode OWL Buttons |
+| 41 | [webhook-fail-closed-without-channel-secret-disables-ecommerce.md](security/webhook-fail-closed-without-channel-secret-disables-ecommerce.md) | 🔴 Critical | All | `webhook`, `security`, `salla`, `ecommerce`, `hmac` | E-Commerce Webhook Fail-Closed Secret Enforcement Disables Live Store Subscriptions |
 
 ### Performance & Query Optimization
 
@@ -715,7 +716,7 @@ odoo-knowledge/
 ├── views/                  ← 81 entries
 ├── frontend/               ← 13 entries
 ├── backend/                ← 28 entries
-├── security/               ← 40 entries
+├── security/               ← 41 entries
 ├── performance/            ← 8 entries
 ├── upgrade/                ← 33 entries
 ├── data_migration/         ← 4 entries
@@ -725,7 +726,7 @@ odoo-knowledge/
 └── cross_platform/         ← 20 entries
 ```
 
-- **Total Indexed Entries:** 537 (517 Odoo ERP + 20 Cross-Platform R&D)
+- **Total Indexed Entries:** 538 (518 Odoo ERP + 20 Cross-Platform R&D)
 - **Last Synchronized:** 2026-12-02
 - **Lead Author & Maintainer:** ENG/Gamal Mansour
 - **Contributors:** ENG/Gamal Mansour, ENG/Mohamed Saber, ENG/Mohamed Hamdy
