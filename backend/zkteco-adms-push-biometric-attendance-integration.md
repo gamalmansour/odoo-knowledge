@@ -5,7 +5,7 @@
 | Category      | backend                                    |
 | Odoo Versions | 16, 17, 18, 19                             |
 | Severity      | 🔴 Critical                                |
-| Last Verified | 2026-09-29                                 |
+| Last Verified | 2026-12-03                                 |
 | Author        | ENG/Gamal Mansour                          |
 
 **Tags:** `zkteco`, `biometric`, `adms`, `iclock`, `attendance`, `hr_attendance`, `iot`, `hardware`, `push-protocol`
@@ -25,9 +25,9 @@ Attempting to connect the device's native "Cloud Server / ADMS" setting directly
 
 ZKTeco terminals equipped with ADMS firmware push attendance records proactively over HTTP/HTTPS using the proprietary IClock text protocol:
 1. **Handshake (GET):** The machine calls `GET /iclock/cdata?SN=<SN>&options=all&pushver=...` expecting plain-text configuration strings (`GET OPTION FROM: <SN>\nStamp=0\n... Realtime=1\n`).
-2. **Punch Ingestion (POST):** The machine sends `POST /iclock/cdata?SN=<SN>&table=ATTLOG` with raw tab-delimited punch lines:
+2. **Punch Ingestion (POST):** The machine sends `POST /iclock/cdata?SN=<SN>&table=ATTLOG&Stamp=<N>` with raw tab-delimited punch lines:
    ```text
-   <PIN>\t<YYYY-MM-DD HH:MM:SS>\t<VERIFY_TYPE>\t<PUNCH_STATE>\t<WORKCODE>\t<RESERVED>\t<RESERVED>
+   <PIN>\t<YYYY-MM-DD HH:MM:SS>\t<PUNCH_STATE>\t<VERIFY_TYPE>\t<WORKCODE>\t<RESERVED>\t<RESERVED>
    ```
 3. **Buffer Clearance:** The terminal expects the exact response `OK: <count>\n` where `<count>` matches the processed lines. If the server returns HTTP 500, HTML error pages, or missing count, the terminal will NOT clear its push buffer and will retry indefinitely, eventually halting all new transmissions.
 4. **Timezone Discrepancy:** The terminal transmits naive local wall-clock time (e.g. `2026-09-29 09:00:00` in Egypt). Odoo ORM requires naive UTC.
@@ -170,6 +170,12 @@ def _process_first_last_attendance(self, employee):
    When passing a callable to `fields.Selection(selection=func)`, Odoo's web client calls `fields_get()`, which runs `determine(selection, env[model])` passing `self` to the callable. A zero-argument function (`def _get_timezones():`) will cause `TypeError: takes 0 positional arguments but 1 was given` when loading views in the browser. Always accept `self`: `def _tz_get(self):`.
 7. **Odoo 19 `hr.attendance` Open Session Constraint (`_check_validity`):**
    If an employee has an open attendance session (`check_out=False`) from an earlier date, calling `Attendance.create({'employee_id': ..., 'check_in': ...})` triggers `ValidationError`. Always defensively auto-close prior open attendances (`prior.write({'check_out': prior.check_in})`) before creating the new day's attendance record. See `backend/zkteco-offline-excel-usb-attendance-import.md` for batch handling.
+8. **Hardcoding `Stamp=0` Causes Infinite Full-Memory Replay Loops (Push 2.0 & 2.4.1):**
+   If `GET /iclock/cdata` always returns `Stamp=0` and `POST /iclock/cdata` ignores the incoming `Stamp` / `OpStamp` query parameter, every reconnect or network blip instructs the terminal to re-upload its entire flash history (e.g., 20,000+ records in 128-row batches). Persist `last_attlog_stamp` and `last_operlog_stamp` monotonically on `zkteco.device` (never let `'0'` or a lower numeric stamp rewind it; never fabricate a guessed stamp scale — only store what the terminal sends), echo BOTH legacy (`Stamp`, `OpStamp`) and Push 2.4.1 (`ATTLOGStamp`, `OPERLOGStamp`) keys on `GET`, AND bulk-deduplicate incoming punches on `(device_id, user_pin, punch_time)` while still returning `OK: <total_received>\n` so the terminal advances its pointer.
+9. **Corrupted Future Hardware Clock Timestamps (e.g. Year `2033`) Permanently Lock Employees Out of Check-In:**
+   ZKTeco terminals occasionally store corrupted future timestamps (observed live on MB20: `2033-11-29`). Creating an open `hr.attendance` in `2033` bypasses `check_in < start_utc` auto-close checks and causes Odoo's `_check_validity` to reject every real check-in with `ValidationError: employee hasn't checked out since 11/29/2033`. Always quarantine punches outside `[2020-01-01, now + 24h]` as `state='ignored'` without touching `hr.attendance`, and provide an optional per-device `sync_from_date` cutoff so closed payroll periods are never altered.
+10. **ADMS ATTLOG Column Order (`parts[2]` = Status, `parts[3]` = Verify):**
+    In ZKTeco Push 2.4.1 live payloads (`93\t2026-12-03 09:19:45\t255\t4\t0...`), column 3 (`parts[2]`) is `Punch Status` (`0`–`5`, or `255` = Auto) and column 4 (`parts[3]`) is `Verify Type` (`1` = Fingerprint, `4` = Password/Card, `15` = Face). Swapping them causes every punch to log `verify_type='other'`.
 
 ---
 
