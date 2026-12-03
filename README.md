@@ -113,15 +113,16 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 
 ### Database & PostgreSQL
 
-> **Folder:** `database/` · **Entries:** 5 · PostgreSQL administration, ownership (`datdba`), schema privileges, safe truncation, and DB lifecycle
+> **Folder:** `database/` · **Entries:** 6 · PostgreSQL administration, ownership (`datdba`), schema privileges, safe truncation, and DB lifecycle
 
 | # | File | Severity | Versions | Tags | Summary |
 |---:|---|---|---|---|---|
 | 1 | [company-dependent-jsonb-migration.md](database/company-dependent-jsonb-migration.md) | 🟡 Medium | 17.0, 18.0 | `#orm`, `#database`, `#migration`, `#jsonb`, `#company_dependent` | Changing company_dependent=True to Regular Field in Odoo 17+ |
 | 2 | [database-not-showing-in-selector-due-to-datdba-owner-mismatch.md](database/database-not-showing-in-selector-due-to-datdba-owner-mismatch.md) | 🔴 Critical | All (14, 15, 16, 17, 18, 19) | `database`, `list_dbs`, `db_user`, `datdba`, `owner` | Database Not Showing in Odoo Selector Due to datdba Owner Mismatch |
 | 3 | [enterprise-database-expiration-reactivation.md](database/enterprise-database-expiration-reactivation.md) | 🔴 Critical | 14, 15, 16, 17, 18, 19 (A... | `database`, `enterprise`, `expiration`, `trial`, `ir_config_parameter` | Enterprise Database Expiration Reactivation and Bypass |
-| 4 | [postgresql-truncate-cascade-wipes-res-company-via-account-opening-move-id.md](database/postgresql-truncate-cascade-wipes-res-company-via-account-opening-move-id.md) | 🔴 Critical | All (14, 15, 16, 17, 18, 19) | `database`, `postgresql`, `truncate`, `cascade`, `account_move` | `TRUNCATE account_move CASCADE` Wipes `res_company` and the Entire Odoo Database |
-| 5 | [unaccent-schema-insufficient-privilege.md](database/unaccent-schema-insufficient-privilege.md) | 🔴 Critical | 16, 17, 18, 19 | `database`, `unaccent`, `unaccent_schema`, `permissions`, `insufficient-privilege` | InsufficientPrivilege: permission denied for schema unaccent_schema |
+| 4 | [odoo-sh-dump-pg-attver-unrecognized-parameter.md](database/odoo-sh-dump-pg-attver-unrecognized-parameter.md) | 🔴 Critical | All (verified 19) | `database`, `postgresql`, `odoo-sh`, `backup`, `pg_attver` | Odoo.sh PostgreSQL Dump Restore Fails on Standard PostgreSQL with `ERROR: unrecognized parameter "pg_attver"` |
+| 5 | [postgresql-truncate-cascade-wipes-res-company-via-account-opening-move-id.md](database/postgresql-truncate-cascade-wipes-res-company-via-account-opening-move-id.md) | 🔴 Critical | All (14, 15, 16, 17, 18, 19) | `database`, `postgresql`, `truncate`, `cascade`, `account_move` | `TRUNCATE account_move CASCADE` Wipes `res_company` and the Entire Odoo Database |
+| 6 | [unaccent-schema-insufficient-privilege.md](database/unaccent-schema-insufficient-privilege.md) | 🔴 Critical | 16, 17, 18, 19 | `database`, `unaccent`, `unaccent_schema`, `permissions`, `insufficient-privilege` | InsufficientPrivilege: permission denied for schema unaccent_schema |
 
 ### ORM, Models & Business Logic
 
@@ -713,7 +714,7 @@ odoo-knowledge/
 ├── CONTRIBUTING.md         ← Workflow for Engineers & AI Agents
 ├── TEMPLATE.md             ← Standard entry template
 ├── setup/                  ← 48 entries
-├── database/               ← 5 entries
+├── database/               ← 6 entries
 ├── orm/                    ← 204 entries
 ├── views/                  ← 82 entries
 ├── frontend/               ← 13 entries
@@ -728,8 +729,8 @@ odoo-knowledge/
 └── cross_platform/         ← 20 entries
 ```
 
-- **Total Indexed Entries:** 539 (519 Odoo ERP + 20 Cross-Platform R&D)
-- **Last Synchronized:** 2026-12-02
+- **Total Indexed Entries:** 540 (520 Odoo ERP + 20 Cross-Platform R&D)
+- **Last Synchronized:** 2026-12-03
 - **Lead Author & Maintainer:** ENG/Gamal Mansour
 - **Contributors:** ENG/Gamal Mansour, ENG/Mohamed Saber, ENG/Mohamed Hamdy
 
