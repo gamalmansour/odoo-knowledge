@@ -1,0 +1,72 @@
+# Zero-Install Multi-Version Odoo JSON-RPC Adapter (v15–v19) & Empty `formatted_read_group` Fallback Trap
+
+| Field         | Value                                      |
+|---------------|--------------------------------------------|
+| Category      | backend                                    |
+| Odoo Versions | 15, 16, 17, 18, 19                         |
+| Severity      | 🔴 Critical                                |
+| Last Verified | 2026-12-07                                 |
+| Author        | ENG/Gamal Mansour                          |
+
+**Tags:** `jsonrpc`, `multi-version`, `formatted_read_group`, `read_group`, `get_view`, `has_access`, `odoo-online`, `zero-install`
+
+---
+
+## Problem
+
+External integrations and AI agents connecting to Odoo over `/jsonrpc` without installing a custom addon (Zero-Install / Odoo Online mode) break across Odoo versions (v15 → v19) due to four recurring ORM API changes, plus a subtle empty-result fallback trap on Odoo 19:
+
+1. **Form View XML Introspection:** `get_view(view_type='form')` fails on Odoo 15 (which uses `fields_view_get`).
+2. **Aggregations (`read_group` vs `formatted_read_group`):** Odoo 19 introduces `formatted_read_group(domain, groupby=[...], aggregates=[...])` and deprecates legacy `read_group`. Checking `if not rows:` to trigger a fallback to `read_group` **mistakenly falls back when `formatted_read_group` legitimately returns `[]` (zero matching records)**.
+3. **Access Checks:** Odoo 18+ favors `has_access(operation)` while Odoo 15–17 uses `check_access_rights(operation, raise_exception=False)`.
+4. **Analytic Accounting:** Odoo 16+ uses `analytic_distribution` (JSON dict) instead of Odoo 15's `analytic_account_id` (Many2one).
+
+## Root Cause
+
+External RPC clients hardcode one Odoo version's ORM signatures instead of inspecting `common.version()` at connection time and tracking whether the v19 API succeeded separately from whether the query returned non-empty rows.
+
+## Solution ✅
+
+Probe `common.version()` once per tenant, parse `(major, minor)`, and dispatch through an `OdooVersionAdapter` that tracks `used_v19_api` explicitly:
+
+```python
+used_v19_api = False
+if self.version.major >= 19:
+    aggregates = ["__count"] + ([f"{sum_field}:sum"] if sum_field else [])
+    try:
+        raw = execute_kw(
+            model,
+            "formatted_read_group",
+            [domain],
+            {"groupby": groupby_list, "aggregates": aggregates, "limit": limit, "context": ctx},
+        )
+        if isinstance(raw, list):
+            rows = raw
+            used_v19_api = True
+    except Exception:
+        rows = []
+
+if not used_v19_api:
+    raw = execute_kw(model, "read_group", [domain, fields_arg, groupby_list], kwargs)
+    rows = raw if isinstance(raw, list) else []
+```
+
+Also pair multi-version discovery with a cheap `schema_hash` (`odoo_version` + installed `ir.module.module` count/latest `write_date` + `ir.model.fields` latest `write_date`) so cached schemas auto-invalidate whenever a client adds a Studio field or installs a module.
+
+## ⚠️ Pitfalls
+
+- **Never use `if not rows:`** to detect whether `formatted_read_group` is supported on Odoo 19; an empty list `[]` is a valid successful response and must NOT fall back to `read_group`.
+- **Propagate `context` (`lang`, `tz`, `company_id`, `allowed_company_ids`) on every RPC:** multi-company in Odoo is a context concern, not only a domain filter.
+- **Zero-Install Security Honesty:** A single service account over `/jsonrpc` does NOT enforce per-user `ir.rule` unless each user authenticates with their own Odoo API key (`per_user_api_key` mode) or a server-side bridge addon uses `with_user(uid)`.
+- **FastAPI + `from __future__ import annotations`:** When defining FastAPI webhook routes inside a factory function, always import `Request` at module global scope (not inside the factory function), otherwise FastAPI fails to resolve the postponed `"Request"` string annotation and rejects every webhook with `422 Unprocessable Entity`.
+
+## Verification
+
+```bash
+cd "/Users/gamal/odoo/the_secret_voice_erp/odoo stander v2"
+PYTHONPATH=. python3 -m unittest tests/test_version_adapter.py tests/test_adversarial_audit.py -v
+```
+
+## References
+
+- Related file: `security/odoo-external-bot-jsonrpc-user-scoped-execution-and-pin-linking.md`
