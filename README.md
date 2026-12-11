@@ -28,7 +28,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 
 ## 📂 Repository Architecture & Categories
 
-### Part I — Odoo ERP Core & Enterprise Architecture (524 Entries)
+### Part I — Odoo ERP Core & Enterprise Architecture (525 Entries)
 
 | Category | Folder | Entries | Scope |
 |---|---|---:|---|
@@ -44,7 +44,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 | **[Data Migration & ETL Imports](#data-migration-etl-imports)** | `data_migration/` | **4** | Complex Excel/CSV imports, header auto-mapping, relational resolution, and barcode/product ETL |
 | **[Deployment & Production DevOps](#deployment-production-devops)** | `deployment/` | **3** | Ubuntu production provisioning, Nginx, Systemd, SSL, and zero-downtime upgrade safety |
 | **[Enterprise Best Practices & Compliance](#enterprise-best-practices-compliance)** | `Best Practices/` | **27** | ERP architecture, Saudi (ZATCA, Etimad, GTPL, SBC, Wafi, Nitaqat) & Egyptian compliance, and audit protocols |
-| **[Localization, Integrations & Misc](#localization-integrations-misc)** | `misc/` | **24** | Arabic `i18n`/`.po` mechanics, ZATCA/SdI e-invoicing, Salla webhooks, SEO sitemaps, and Odoo Apps Store standards |
+| **[Localization, Integrations & Misc](#localization-integrations-misc)** | `misc/` | **25** | Arabic `i18n`/`.po` mechanics, ZATCA/SdI e-invoicing, Salla webhooks, SEO sitemaps, and Odoo Apps Store standards |
 
 ### Part II — Cross-Platform, Mobile & Game Engine R&D (20 Entries)
 
@@ -642,7 +642,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 
 ### Localization, Integrations & Misc
 
-> **Folder:** `misc/` · **Entries:** 24 · Arabic `i18n`/`.po` mechanics, ZATCA/SdI e-invoicing, Salla webhooks, SEO sitemaps, and Odoo Apps Store standards
+> **Folder:** `misc/` · **Entries:** 25 · Arabic `i18n`/`.po` mechanics, ZATCA/SdI e-invoicing, Salla webhooks, SEO sitemaps, and Odoo Apps Store standards
 
 | # | File | Severity | Versions | Tags | Summary |
 |---:|---|---|---|---|---|
@@ -669,7 +669,8 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 | 21 | [tours-must-be-mutation-tested-and-can-skip-silently.md](misc/tours-must-be-mutation-tested-and-can-skip-silently.md) | 🔴 Critical | 17, 18 | `testing`, `tours`, `HttpCase`, `websocket-client`, `mutation-testing` | Browser tours: they skip silently, and an untested tour is decoration |
 | 22 | [translation-newlines-issue.md](misc/translation-newlines-issue.md) | 🟡 Medium | 15, 16, 17, 18, 19 | `translation`, `i18n`, `po`, `newlines`, `UserError` | Translation Fails When Python String Contains Newlines |
 | 23 | [translation-wiped-out-by-export.md](misc/translation-wiped-out-by-export.md) | 🔴 Critical | All | `translation`, `i18n`, `po`, `export`, `polib` | Odoo i18n Export Wipes Out Existing Translations |
-| 24 | [zatca-warning-br-ksa-f-08-crn-scheme.md](misc/zatca-warning-br-ksa-f-08-crn-scheme.md) | 🟡 Medium | 16, 17, 18, 19 | `zatca`, `l10n_sa_edi`, `e-invoicing`, `saudi-arabia`, `br-ksa-f-08` | ZATCA Warning [BR-KSA-F-08]: Incorrect Value for Scheme ID 'CRN' |
+| 24 | [unsloth-save-pretrained-gguf-sibling-directory-uppercase-pitfall.md](misc/unsloth-save-pretrained-gguf-sibling-directory-uppercase-pitfall.md) | 🔴 Critical | All | `unsloth`, `gguf`, `save_pretrained_gguf`, `q4_k_m`, `bf16` | Unsloth `save_pretrained_gguf` Sibling `_gguf` Directory, Uppercase Quant Filenames, and BF16 Decoy Trap |
+| 25 | [zatca-warning-br-ksa-f-08-crn-scheme.md](misc/zatca-warning-br-ksa-f-08-crn-scheme.md) | 🟡 Medium | 16, 17, 18, 19 | `zatca`, `l10n_sa_edi`, `e-invoicing`, `saudi-arabia`, `br-ksa-f-08` | ZATCA Warning [BR-KSA-F-08]: Incorrect Value for Scheme ID 'CRN' |
 
 ---
 
@@ -728,11 +729,11 @@ odoo-knowledge/
 ├── data_migration/         ← 4 entries
 ├── deployment/             ← 3 entries
 ├── Best Practices/         ← 27 entries
-├── misc/                   ← 24 entries
+├── misc/                   ← 25 entries
 └── cross_platform/         ← 20 entries
 ```
 
-- **Total Indexed Entries:** 544 (524 Odoo ERP + 20 Cross-Platform R&D)
+- **Total Indexed Entries:** 545 (525 Odoo ERP + 20 Cross-Platform R&D)
 - **Last Synchronized:** 2026-12-11
 - **Lead Author & Maintainer:** ENG/Gamal Mansour
 - **Contributors:** ENG/Gamal Mansour, ENG/Mohamed Saber, ENG/Mohamed Hamdy
