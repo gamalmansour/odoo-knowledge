@@ -5,7 +5,7 @@
 | Category      | backend                                    |
 | Odoo Versions | 15, 16, 17, 18, 19                         |
 | Severity      | 🟡 Medium                                  |
-| Last Verified | 2026-12-09                                 |
+| Last Verified | 2026-12-13                                 |
 | Author        | ENG/Gamal Mansour                          |
 
 **Tags:** `mail.notification`, `mail.activity`, `mail.message`, `base.automation`, `webhook`, `zero-install`, `json-rpc`, `notifications`
@@ -44,7 +44,10 @@ When building an external assistant or messaging bridge (Telegram / WhatsApp) th
    ```
 3. Batch-fetch unique `mail_message_id` records from `mail.message` in ONE RPC (`fields=["id", "subject", "body", "author_id", "model", "res_id", "record_name", "date"]`) and sanitize HTML into clean plain text.
 4. If `mail.notification` raises `AccessError`, fall back gracefully to `mail.message.search_read([["needaction", "=", True]])`.
-5. Query `mail.activity` with `[["user_id", "=", uid], ["date_deadline", "<=", cutoff_date]]`. Mark notifications read via `mail.notification.write([[notif_id], {"is_read": True}])` and complete activities via `mail.activity.action_feedback([[activity_id]], {"feedback": "..."})`.
+5. **Two distinct `mail.activity` streams (CRITICAL for real-time alerts):**
+   - **New-Activity Creation Stream (every 15s):** Query `[["user_id", "=", uid], ["id", ">", last_activity_id]]` ordered by `id asc` with **NO `date_deadline` filter** (fields: `id, summary, note, activity_type_id, res_model, res_id, res_name, date_deadline, create_uid, create_date`). Seed `last_activity_id` to `max(id)` on first run (`activity_cursor_initialized=False`) so old backlog never floods. Deduplicate via `("mail_activity", f"act_new:{activity_id}")` and share the **exact same key** with `base.automation` webhooks on `mail.activity` so `<1s` webhook + `15s` poller never double-send.
+   - **Daily Due/Overdue Reminder Stream (throttled every ~10m or on local date rollover):** Query `[["user_id", "=", uid], ["date_deadline", "<=", cutoff_date]]` and deduplicate via `act:<activity_id>:<YYYY-MM-DD>`.
+   - Mark notifications read via `mail.notification.write([[notif_id], {"is_read": True}])` and complete activities via `mail.activity.action_feedback([[activity_id]], {"feedback": "..."})`.
 
 ### 2. Safe Incremental Polling & Deduplication
 
@@ -67,6 +70,8 @@ When building an external assistant or messaging bridge (Telegram / WhatsApp) th
 - **Raw HTML & Markdown leakage:** `mail.message.body` and `mail.activity.note` contain HTML tags and entities (`<p>`, `<br/>`, `&amp;`, `&nbsp;`); always strip HTML before sending to Telegram/WhatsApp.
 - **Circular imports in Python packages:** Keep notification helper/service packages (`notifications/service.py`) decoupled from multi-tenant routers (`tenant_router.py`), and avoid eagerly importing router-dependent modules inside `notifications/__init__.py`.
 - **Cross-user privacy leak on webhooks:** Never broadcast an event to all tenant users when explicit `target_user_ids` or `target_logins` were provided and matched nobody.
+- **Backlog masking & future-deadline blind spot on `mail.activity`:** Polling `mail.activity` ONLY with `[["date_deadline", "<=", today]]`, `order="date_deadline asc"`, `limit=15` silently misses BOTH (a) brand-new activities with future deadlines (e.g. a leave approval for next week) AND (b) brand-new activities sitting behind >15 older overdue items! Always use a separate `id > last_activity_id` cursor stream for instant creation alerts.
+- **Cross-container RAM memory staleness:** When a separate `notifications` / `portal` container pushes an activity alert and writes `conversation_turns` to PostgreSQL, a bot container holding an in-memory entity cache MUST merge the newest DB-persisted `ent[...]` markers ahead of RAM so immediate user follow-ups ("approve it") resolve the pushed record without extra RPCs.
 
 ## Verification
 
