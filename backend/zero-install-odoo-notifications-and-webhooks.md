@@ -8,7 +8,7 @@
 | Last Verified | 2026-12-13                                 |
 | Author        | ENG/Gamal Mansour                          |
 
-**Tags:** `mail.notification`, `mail.activity`, `mail.message`, `base.automation`, `webhook`, `zero-install`, `json-rpc`, `notifications`
+**Tags:** `mail.notification`, `mail.activity`, `mail.message`, `base.automation`, `webhook`, `zero-install`, `json-rpc`, `notifications`, `i18n`, `gender`, `hr.employee`, `res.partner.title`
 
 ---
 
@@ -65,6 +65,17 @@ When building an external assistant or messaging bridge (Telegram / WhatsApp) th
   - When no secret is configured yet: log a warning and run in compatible fallback mode so live channels never break with 401.
 - Enforce strict tenant isolation: if explicit `target_user_ids` / `target_logins` match no linked user in that tenant, deliver to `0` recipients — never fall back to broadcasting to other employees.
 
+### 4. Gender-Aware 6-Language i18n & ACL-Safe `hr.employee.gender` Extraction
+
+- **ACL-Safe Gender Extraction during Zero-Install Onboarding:**
+  - In Odoo 15–19, `hr.employee.gender` is frequently restricted to `hr.group_hr_user`, so fetching `gender` in the same `search_read` call as `name` / `department_id` / `job_title` can crash onboarding with `AccessError`.
+  - Always isolate `hr.employee.search_read(..., fields=["gender"])` in its own `try/except` block, and fall back to `res.users.partner_id -> res.partner.title` (`Mrs.`, `Madame`, `Señora`, `Signora`, `Frau`, `أستاذة`, `Mr.`, `Monsieur`, `Señor`, `Signore`, `Herr`, `أستاذ`; ambiguous `Dr.`/`Prof.` -> `""`).
+  - Persist `user_links.gender` (`'male'`, `'female'`, or `''` neutral/auto) with conflict-preserving upsert (`CASE WHEN excluded.gender != '' THEN excluded.gender ELSE user_links.gender END`), allow manual override via `/gender [male|female|auto]`, and allow unambiguous first-person self-reference detection (`أنا عايزة`, `estoy segura`, `je suis prête`, `sono sicura`) while ignoring 3rd-person mentions.
+- **3-Tier Catalog & Prompt Compaction Survival (`ar`, `en`, `es`, `fr`, `de`, `it`):**
+  - Maintain `_CATALOG` (default/masculine), `_CATALOG_FEM` (feminine overrides), and `_CATALOG_NEUTRAL` (gender-neutral overrides when `gender == ""`) with automated 6-language key + `{placeholder}` parity and strict register enforcement (`de`=Sie, `fr`=vous, `es`=tú, `it`=tu).
+  - Prefix single-line LLM gender rules with `جنس المستخدم:` (`ar`) / `User Gender:` (non-`ar`) and whitelist both prefixes in `_compact_system_for_local()` so prompt compaction never strips gender instructions.
+  - Thread `gender=link.get("gender")` through on-demand `/notifications`, background `NotificationPoller` (instant activity push, inbox alerts, morning digest), and real-time `OdooWebhookNotificationReceiver`.
+
 ## ⚠️ Pitfalls
 
 - **Raw HTML & Markdown leakage:** `mail.message.body` and `mail.activity.note` contain HTML tags and entities (`<p>`, `<br/>`, `&amp;`, `&nbsp;`); always strip HTML before sending to Telegram/WhatsApp.
@@ -73,6 +84,8 @@ When building an external assistant or messaging bridge (Telegram / WhatsApp) th
 - **Backlog masking & future-deadline blind spot on `mail.activity`:** Polling `mail.activity` ONLY with `[["date_deadline", "<=", today]]`, `order="date_deadline asc"`, `limit=15` silently misses BOTH (a) brand-new activities with future deadlines (e.g. a leave approval for next week) AND (b) brand-new activities sitting behind >15 older overdue items! Always use a separate `id > last_activity_id` cursor stream for instant creation alerts.
 - **Cross-container RAM memory staleness:** When a separate `notifications` / `portal` container pushes an activity alert and writes `conversation_turns` to PostgreSQL, a bot container holding an in-memory entity cache MUST merge the newest DB-persisted `ent[...]` markers ahead of RAM so immediate user follow-ups ("approve it") resolve the pushed record without extra RPCs.
 - **English Odoo UI vs Arabic Chat Language (`en_US` trap):** Most MENA companies keep `res.users.lang = 'en_US'` in Odoo while chatting with the bot in Arabic. Never rely solely on `user_links.lang` for proactive pushes, digests, or button callbacks — persist an adaptive `user_links.chat_lang` inferred from the user's last few real messages (ignoring synthetic `[...]` markers, `/commands`, and Odoo reference codes like `INV/2026/001`), switching immediately when the user writes a multi-word phrase in another language while keeping `user_links.lang` untouched for Odoo RPC `context`.
+- **Restricted `hr.employee.gender` field breaking onboarding:** Never bundle `gender` into the main `hr.employee` `search_read` field list; non-HR users will hit `AccessError` and lose `department_id`/`job_title`. Always isolate `gender` in a separate `try/except` and fall back to `res.partner.title`.
+- **Prompt compaction stripping gender instructions:** When compacting long system prompts for local/fast models, always whitelist `User Gender:` and `جنس المستخدم:` in `_CRITICAL_SYSTEM_TOKENS` so grammatical-gender instructions survive compaction intact.
 
 ## Verification
 
