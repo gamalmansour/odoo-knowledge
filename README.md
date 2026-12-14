@@ -338,7 +338,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 
 ### Views, QWeb Reports & Actions
 
-> **Folder:** `views/` · **Entries:** 82 · XML views (Form, List, Kanban, Search, Gantt), QWeb PDF layouts, window actions, and XPath
+> **Folder:** `views/` · **Entries:** 83 · XML views (Form, List, Kanban, Search, Gantt), QWeb PDF layouts, window actions, and XPath
 
 | # | File | Severity | Versions | Tags | Summary |
 |---:|---|---|---|---|---|
@@ -424,6 +424,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 | 80 | [xml-load-order-manifest.md](views/xml-load-order-manifest.md) | 🔴 Critical | All | `manifest`, `xml`, `load order`, `parent menu`, `external id` | Manifest XML File Load Order Issues (External ID not found) |
 | 81 | [xml_syntax_error_javascript_ampersand.md](views/xml_syntax_error_javascript_ampersand.md) | 🔴 Critical | All | `qweb`, `xml`, `javascript`, `syntax error` | XML Syntax Error due to JavaScript && in QWeb |
 | 82 | [xpath-string-attribute-not-a-valid-inheritance-selector.md](views/xpath-string-attribute-not-a-valid-inheritance-selector.md) | 🟡 Medium | 16, 17, 18, 19 | `views`, `xpath`, `inheritance`, `string`, `selector` | `View inheritance may not use attribute 'string' as a selector` — xpath on `group[@string=...]` Aborts the Whole Module |
+| 83 | [odoo19-purchase-action-create-invoice-secondary-list-view.md](views/odoo19-purchase-action-create-invoice-secondary-list-view.md) | 🟡 Medium | 19 | `purchase.order`, `action_create_invoice`, `ir.ui.view`, `get_view`, `odoo19` | Odoo 19 `purchase.order.action_create_invoice` Moved Out of Default Form/List View Into Secondary `purchase_order_view_tree` |
 
 ### Frontend, OWL & POS UI
 
