@@ -69,6 +69,8 @@ def strip_thought_signatures(
 ## ⚠️ Pitfalls
 
 - **Never use `max()` single-anchor similarity in CPU Semantic Routing:** A single noisy colloquial anchor causes cross-domain false positives. Always use **Top-2 anchor mean similarity** (`threshold >= 0.68`, `min_margin >= 0.06`) behind deterministic pre-routing safety gates (blocking mutations, P&L comparisons, document refs, and named-entity queries).
+- **Guard against vector-space antonym collisions (`sales <-> purchases`, `AR <-> AP`):** Multilingual embedding models place domain antonyms (`مبيعات` vs `مشتريات`, `sales` vs `purchases`, `receivables` vs `payables`) very close in cosine space. Always apply a deterministic **6-language Accounting Polarity Guard** after scoring so purchase/vendor queries can never route to `sales_summary`/`accounts_receivable` and vice versa.
+- **Keep `SV_GEMINI_THINKING_LEVEL=MINIMAL` for tool-calling loops on Gemini 3.5:** Leaving default thinking enabled on Vertex AI Express inflates multi-step ERP latency 3x–9x (e.g., `56s` -> `16s`, `80s` -> `8s`) without improving tool accuracy.
 - **Avoid substring traps in Arabic mutation gates:** Checking `"رحل" in text` blocks passive read queries like `"فواتير البيع المرحلة"` ("posted invoices"). Use word-boundary matching for imperative `"رحل"` while allowing passive `"المرحلة"` / `"المترحلة"`.
 - **Keep `fastembed` optional & lazy-loaded:** Auto-detect `fastembed` with graceful fallback and set `HF_HUB_DISABLE_XET=1` on macOS so offline/minimal environments and unit tests never fail or stall downloading weights.
 
