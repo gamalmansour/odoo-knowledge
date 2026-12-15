@@ -28,7 +28,13 @@
 
 1. **Clear Task vs. Activity Routing (`provider.py`, `tools.py`):** Creating standalone tasks without a linked document MUST use `project.task` (`name`, `date_deadline`, optional `project_id`, `user_ids`); `mail.activity` is strictly for follow-ups attached to an existing record (`res_id > 0`).
 2. **Pre-Card `res_id > 0` Guard (`plan_executor.py`):** In `_resolve_mail_activity_model()`, reject `res_id <= 0` FIRST (before any RPC) with an explicit `invalid_field` feedback instructing the LLM to switch to `project.task` for standalone tasks or ask which existing record to attach the activity to.
-3. **Humanized Card Rendering (`card_renderer.py` + 6-language `locales/*.json`):**
+3. **Zero-Silent-Default `project.task` Normalization (`write_invariants.py`):**
+   - Always populate `user_ids = [[6, 0, [odoo_user_id]]]` when omitted so the assignee is **explicitly displayed** on the confirmation card.
+   - When `project_id` is omitted (and not a subtask with `parent_id`):
+     - If the user explicitly asks for a personal / no-project task (`بدون مشروع` / `مهمة شخصية` / `personal`), set `project_id = False` and render `بدون مشروع (مهمة شخصية)` on the card.
+     - If the company has exactly 1 active project, auto-select it explicitly into `vals["project_id"]` so its name appears on the card.
+     - If the company has 2+ active projects, return `needs_missing_fields` for `project_id` with top active options so the user chooses explicitly (never silently creating an orphaned task or guessing a project).
+4. **Humanized Card Rendering (`card_renderer.py` + 6-language `locales/*.json`):**
    - Allow read-only `display_name`/`name` lookup for `_SAFE_DISPLAY_NAME_MODELS = {"res.users", "ir.model"}` on confirmation cards only.
    - Humanize `many2many` commands (`[[6, 0, [2]]]`, `[[4, 2, 0]]`, `[2]`) into comma-separated display names.
    - Resolve `mail.activity.res_id` into `<Record Display Name> (#<res_id>)` using `res_model_id`.
