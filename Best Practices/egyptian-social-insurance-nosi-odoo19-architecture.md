@@ -41,6 +41,8 @@ Build a dedicated, isolated addon (e.g., `solargy_hr_social_insurance`) decouple
 - **Never compute `total_share = round(sub * 0.2975, 2)` independently of `emp + comp`:** Round `employee_share` and `company_share` to currency precision first and set `total_share = currency.round(emp + comp)` so Draft accrual journal entries always balance to the exact piaster.
 - **Never use `category_id` on `res.groups` in Odoo 19:** Use `res.groups.privilege` pointing to the `ir.module.category`, and set `privilege_id` on `res.groups`.
 - **Never mark compliance cron notifications as sent when the recipient group is empty:** Check `if not partners: return` before writing notification date stamps.
+- **Never add `domain="[('company_id', '=', company_id)]"` on `Many2one('account.account')` in Odoo 18/19:** `account.account` replaced `company_id` with `company_ids` (M2M), and `check_company=True` already enforces `('company_ids', 'parent_of', [company_id])` automatically — adding `company_id` fails view validation with `Unknown field "account.account.company_id"`.
+- **Never filter `('company_id.country_id.code', '=', 'EG')` in ORM SQL domains in Odoo 19:** `res.company.country_id` is non-stored and raises `ValueError: Cannot convert res.company.country_id to SQL because it is not stored`. Resolve `eg_company_ids = self.env['res.company'].sudo().search([]).filtered(lambda c: c.country_id.code == 'EG').ids` first, then filter `('company_id', 'in', eg_company_ids)`.
 
 ## Verification
 
