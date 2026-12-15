@@ -28,7 +28,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 
 ## 📂 Repository Architecture & Categories
 
-### Part I — Odoo ERP Core & Enterprise Architecture (542 Entries)
+### Part I — Odoo ERP Core & Enterprise Architecture (543 Entries)
 
 | Category | Folder | Entries | Scope |
 |---|---|---:|---|
@@ -44,7 +44,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 | **[Data Migration & ETL Imports](#data-migration-etl-imports)** | `data_migration/` | **4** | Complex Excel/CSV imports, header auto-mapping, relational resolution, and barcode/product ETL |
 | **[Deployment & Production DevOps](#deployment-production-devops)** | `deployment/` | **3** | Ubuntu production provisioning, Nginx, Systemd, SSL, and zero-downtime upgrade safety |
 | **[Enterprise Best Practices & Compliance](#enterprise-best-practices-compliance)** | `Best Practices/` | **28** | ERP architecture, Saudi (ZATCA, Etimad, GTPL, SBC, Wafi, Nitaqat) & Egyptian compliance, and audit protocols |
-| **[Localization, Integrations & Misc](#localization-integrations-misc)** | `misc/` | **35** | Arabic `i18n`/`.po` mechanics, ZATCA/SdI e-invoicing, Salla webhooks, SEO sitemaps, and Odoo Apps Store standards |
+| **[Localization, Integrations & Misc](#localization-integrations-misc)** | `misc/` | **36** | Arabic `i18n`/`.po` mechanics, ZATCA/SdI e-invoicing, Salla webhooks, SEO sitemaps, and Odoo Apps Store standards |
 
 ### Part II — Cross-Platform, Mobile & Game Engine R&D (20 Entries)
 
@@ -649,7 +649,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 
 ### Localization, Integrations & Misc
 
-> **Folder:** `misc/` · **Entries:** 35 · Arabic `i18n`/`.po` mechanics, ZATCA/SdI e-invoicing, Salla webhooks, SEO sitemaps, and Odoo Apps Store standards
+> **Folder:** `misc/` · **Entries:** 36 · Arabic `i18n`/`.po` mechanics, ZATCA/SdI e-invoicing, Salla webhooks, SEO sitemaps, and Odoo Apps Store standards
 
 | # | File | Severity | Versions | Tags | Summary |
 |---:|---|---|---|---|---|
@@ -679,15 +679,16 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 | 24 | [purchase-order-placeholder-zero-price-and-odoo19-currency-default.md](misc/purchase-order-placeholder-zero-price-and-odoo19-currency-default.md) | 🔴 Critical | 15, 16, 17, 18, 19 | `purchase.order`, `product.supplierinfo`, `price_unit`, `currency_id`, `default_get` | Purchase Order Placeholder `price_unit=0.0` Suppresses `product.supplierinfo` & Odoo 19 `default_get` Omits `currency_id` |
 | 25 | [qwen3-think-tool-calling-train-inference-mismatch-unsloth-qlora.md](misc/qwen3-think-tool-calling-train-inference-mismatch-unsloth-qlora.md) | 🔴 Critical | All | `qwen3`, `unsloth`, `qlora`, `tool-calling`, `think-tags` | Qwen3 `<think>\n\n</think>\n\n` Tool-Calling Train-vs-Inference Mismatch in Unsloth QLoRA (`enable_thinking=False`) |
 | 26 | [running-module-tests-demo-and-port-collisions.md](misc/running-module-tests-demo-and-port-collisions.md) | 🟡 Medium | 15, 16, 17, 18, 19 | `testing`, `httpcase`, `demo-data`, `sql_constraints`, `multi-instance` | Running Module Tests — Demo-vs-setUp Collisions and Multi-Instance Port 404s |
-| 27 | [salla-webhook-invoice-vs-order-id-mapping.md](misc/salla-webhook-invoice-vs-order-id-mapping.md) | 🔴 Critical | 16, 17, 18, 19 | `salla`, `webhook`, `invoice.created`, `order.created`, `order_id` | Salla Webhook Invoice vs Order ID Mapping Pitfall |
-| 28 | [standalone-project-task-vs-mail-activity-res-id-guard.md](misc/standalone-project-task-vs-mail-activity-res-id-guard.md) | 🟡 Medium | 15, 16, 17, 18, 19 | `project.task`, `mail.activity`, `res_id`, `card-humanization`, `many2many` | Standalone Tasks (`project.task`) vs. Document Activities (`mail.activity` `res_id > 0`) & Confirmation Card ID Humanization |
-| 29 | [stock-picking-warehouse-uom-and-draft-validation-invariants.md](misc/stock-picking-warehouse-uom-and-draft-validation-invariants.md) | 🔴 Critical | 15, 16, 17, 18, 19 (verif... | `stock.picking`, `stock.move`, `stock.picking.type`, `uom.uom`, `relative_uom_id` | `stock.picking` Multi-Warehouse `picking_type_id`, Cross-Version `product_uom` & Honest Draft-to-Validate Lifecycle |
-| 30 | [timeoff-counts-weekend-check-resource-calendar.md](misc/timeoff-counts-weekend-check-resource-calendar.md) | 🟡 Medium | All | `hr_holidays`, `resource.calendar`, `working-schedule`, `weekend`, `number_of_days` | Time Off Counts Weekend Days → Fix the Working Schedule, Not the Code |
-| 31 | [tours-must-be-mutation-tested-and-can-skip-silently.md](misc/tours-must-be-mutation-tested-and-can-skip-silently.md) | 🔴 Critical | 17, 18 | `testing`, `tours`, `HttpCase`, `websocket-client`, `mutation-testing` | Browser tours: they skip silently, and an untested tour is decoration |
-| 32 | [translation-newlines-issue.md](misc/translation-newlines-issue.md) | 🟡 Medium | 15, 16, 17, 18, 19 | `translation`, `i18n`, `po`, `newlines`, `UserError` | Translation Fails When Python String Contains Newlines |
-| 33 | [translation-wiped-out-by-export.md](misc/translation-wiped-out-by-export.md) | 🔴 Critical | All | `translation`, `i18n`, `po`, `export`, `polib` | Odoo i18n Export Wipes Out Existing Translations |
-| 34 | [unsloth-save-pretrained-gguf-sibling-directory-uppercase-pitfall.md](misc/unsloth-save-pretrained-gguf-sibling-directory-uppercase-pitfall.md) | 🔴 Critical | All | `unsloth`, `gguf`, `save_pretrained_gguf`, `q4_k_m`, `bf16` | Unsloth `save_pretrained_gguf` Sibling `_gguf` Directory, Uppercase Quant Filenames, and BF16 Decoy Trap |
-| 35 | [zatca-warning-br-ksa-f-08-crn-scheme.md](misc/zatca-warning-br-ksa-f-08-crn-scheme.md) | 🟡 Medium | 16, 17, 18, 19 | `zatca`, `l10n_sa_edi`, `e-invoicing`, `saudi-arabia`, `br-ksa-f-08` | ZATCA Warning [BR-KSA-F-08]: Incorrect Value for Scheme ID 'CRN' |
+| 27 | [safety-cage-duplicate-archive-and-analytical-ambiguity-guards.md](misc/safety-cage-duplicate-archive-and-analytical-ambiguity-guards.md) | 🟠 High | 15, 16, 17, 18, 19 | `safety-cage`, `duplicate-detection`, `archive-vs-delete`, `analytical-ambiguity`, `form-view-required` | Conversational ERP Safety Cage: Conditional Form-View Required AST, Delete-vs-Archive Honesty, Pre-Card Material Duplicate Guar... |
+| 28 | [salla-webhook-invoice-vs-order-id-mapping.md](misc/salla-webhook-invoice-vs-order-id-mapping.md) | 🔴 Critical | 16, 17, 18, 19 | `salla`, `webhook`, `invoice.created`, `order.created`, `order_id` | Salla Webhook Invoice vs Order ID Mapping Pitfall |
+| 29 | [standalone-project-task-vs-mail-activity-res-id-guard.md](misc/standalone-project-task-vs-mail-activity-res-id-guard.md) | 🟡 Medium | 15, 16, 17, 18, 19 | `project.task`, `mail.activity`, `res_id`, `card-humanization`, `many2many` | Standalone Tasks (`project.task`) vs. Document Activities (`mail.activity` `res_id > 0`) & Confirmation Card ID Humanization |
+| 30 | [stock-picking-warehouse-uom-and-draft-validation-invariants.md](misc/stock-picking-warehouse-uom-and-draft-validation-invariants.md) | 🔴 Critical | 15, 16, 17, 18, 19 (verif... | `stock.picking`, `stock.move`, `stock.picking.type`, `uom.uom`, `relative_uom_id` | `stock.picking` Multi-Warehouse `picking_type_id`, Cross-Version `product_uom` & Honest Draft-to-Validate Lifecycle |
+| 31 | [timeoff-counts-weekend-check-resource-calendar.md](misc/timeoff-counts-weekend-check-resource-calendar.md) | 🟡 Medium | All | `hr_holidays`, `resource.calendar`, `working-schedule`, `weekend`, `number_of_days` | Time Off Counts Weekend Days → Fix the Working Schedule, Not the Code |
+| 32 | [tours-must-be-mutation-tested-and-can-skip-silently.md](misc/tours-must-be-mutation-tested-and-can-skip-silently.md) | 🔴 Critical | 17, 18 | `testing`, `tours`, `HttpCase`, `websocket-client`, `mutation-testing` | Browser tours: they skip silently, and an untested tour is decoration |
+| 33 | [translation-newlines-issue.md](misc/translation-newlines-issue.md) | 🟡 Medium | 15, 16, 17, 18, 19 | `translation`, `i18n`, `po`, `newlines`, `UserError` | Translation Fails When Python String Contains Newlines |
+| 34 | [translation-wiped-out-by-export.md](misc/translation-wiped-out-by-export.md) | 🔴 Critical | All | `translation`, `i18n`, `po`, `export`, `polib` | Odoo i18n Export Wipes Out Existing Translations |
+| 35 | [unsloth-save-pretrained-gguf-sibling-directory-uppercase-pitfall.md](misc/unsloth-save-pretrained-gguf-sibling-directory-uppercase-pitfall.md) | 🔴 Critical | All | `unsloth`, `gguf`, `save_pretrained_gguf`, `q4_k_m`, `bf16` | Unsloth `save_pretrained_gguf` Sibling `_gguf` Directory, Uppercase Quant Filenames, and BF16 Decoy Trap |
+| 36 | [zatca-warning-br-ksa-f-08-crn-scheme.md](misc/zatca-warning-br-ksa-f-08-crn-scheme.md) | 🟡 Medium | 16, 17, 18, 19 | `zatca`, `l10n_sa_edi`, `e-invoicing`, `saudi-arabia`, `br-ksa-f-08` | ZATCA Warning [BR-KSA-F-08]: Incorrect Value for Scheme ID 'CRN' |
 
 ---
 
@@ -746,11 +747,11 @@ odoo-knowledge/
 ├── data_migration/         ← 4 entries
 ├── deployment/             ← 3 entries
 ├── Best Practices/         ← 28 entries
-├── misc/                   ← 35 entries
+├── misc/                   ← 36 entries
 └── cross_platform/         ← 20 entries
 ```
 
-- **Total Indexed Entries:** 562 (542 Odoo ERP + 20 Cross-Platform R&D)
+- **Total Indexed Entries:** 563 (543 Odoo ERP + 20 Cross-Platform R&D)
 - **Last Synchronized:** 2026-12-15
 - **Lead Author & Maintainer:** ENG/Gamal Mansour
 - **Contributors:** ENG/Gamal Mansour, ENG/Mohamed Saber, ENG/Mohamed Hamdy
