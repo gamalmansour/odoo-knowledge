@@ -28,19 +28,26 @@ When an AI agent / external RPC client creates a `purchase.order` (or `sale.orde
 
 ## Solution ✅
 
-### 1. Strip Unrequested Placeholder `price_unit <= 0` on New Lines (`[0, 0, {...}]`)
+### 1. Strip Unrequested Placeholder `price_unit <= 0` on Both New (`[0, 0, {...}]`) and Edited (`[1, line_id, {...}]`) Lines
 
-Before persisting or previewing a proposed `create` or `update` on `purchase.order`, `sale.order`, or `account.move`, remove `price_unit` from `[0, 0, {...}]` line dicts when `price_unit <= 0` **unless** the user's raw utterance explicitly requests a free/zero-price line (`مجاني`, `بسعر 0`, `free`, `gratis`, `zero price`, etc.). Never strip `[1, line_id, {"price_unit": 0}]` explicit edits on existing lines.
+Before persisting or previewing a proposed `create` or `update` on `purchase.order`, `sale.order`, or `account.move`, remove `price_unit` from `[0, 0, {...}]` (when `product_id` is set) AND from `[1, line_id, {...}]` (even without `product_id`) whenever `price_unit <= 0`, **unless** the user's raw utterance explicitly requests a free/zero-price line (`مجاني`, `بسعر 0`, `لصفر`, `بصفر`, `free`, `gratis`, `zero price`, `to 0`, etc.). This prevents an LLM editing quantity (`[1, 4644, {"product_qty": 8.0, "price_unit": 0.0}]`) from wiping out an existing line's unit price in Odoo.
 
 ```python
-if isinstance(cmd, (list, tuple)) and len(cmd) == 3 and cmd[0] == 0 and isinstance(cmd[2], dict):
+if isinstance(cmd, (list, tuple)) and len(cmd) == 3 and cmd[0] in (0, 1) and isinstance(cmd[2], dict):
     d = cmd[2]
-    if "price_unit" in d and d.get("product_id"):
+    if "price_unit" in d and (cmd[0] == 1 or d.get("product_id")):
         if d["price_unit"] in (None, "", False) or float(d["price_unit"]) <= 0.0:
             d.pop("price_unit", None)
 ```
 
-### 2. Match Odoo `_select_seller()` Semantics & Multi-Tier Currency Fallback in Previews
+### 2. Hydrate Existing Parent & Lines on `update` Across Odoo v15–v19 (`product_uom_id` / `tax_ids`)
+
+On `update` (`[[1, line_id, {"product_qty": 8.0}]]`), `vals` omits `partner_id`, `currency_id`, `product_id`, `price_unit`, UoM, and taxes:
+1. Hydrate the existing parent record (`res_id`) for header fields (`partner_id`, `currency_id`, `picking_type_id`/`warehouse_id`, `date_order`/`invoice_date`, `amount_total`, and existing line IDs).
+2. Hydrate existing line records dynamically via `fields_get()` so **Odoo 19** (`product_uom_id`, `tax_ids`) and **Odoo v15–v18** (`product_uom`, `taxes_id`/`tax_id`) both work seamlessly.
+3. Simulate the resulting order lines (carrying existing `price_unit`, `uom`, `tax_ids`, and untouched sibling lines unless overwritten), and render explicit `before → after` diffs (`5 m ← 8 m`) instead of raw one2many ID-list counts (`1 بند`).
+
+### 3. Match Odoo `_select_seller()` Semantics & Multi-Tier Currency Fallback in Previews
 
 1. Query `res.partner` for `["id", "commercial_partner_id", "property_purchase_currency_id"]` and search `product.supplierinfo` with `["partner_id", "in", [partner_id, commercial_partner_id]]` ordered by `sequence asc, id desc`.
 2. Filter active rows by `date_start <= today <= date_end`, then per line prefer exact variant (`product_id == pid`) over template-wide rows (`product_id == False`) where `min_qty <= qty`.
@@ -51,7 +58,8 @@ if isinstance(cmd, (list, tuple)) and len(cmd) == 3 and cmd[0] == 0 and isinstan
 
 - **Never silently allow zero prices when NO pricelist exists:** If stripping placeholder `price_unit=0.0` still leaves `unit_p == 0.0` (neither `supplierinfo` nor `standard_price` / `list_price` is positive), keep the `0.00` safety warning active on the confirmation card.
 - **Never ignore `min_qty` on `product.supplierinfo`:** A bulk tier (`min_qty=100, price=38.00`) placed at `sequence=1` above the base tier (`min_qty=1, price=44.44`) will misquote small orders unless `min_qty <= qty` is checked.
-- **Never strip `price_unit=0` when the user intentionally asked for a free/sample item** (`مجاني` / `free` / `بسعر 0`) or when editing an existing line (`[1, id, {"price_unit": 0}]`).
+- **Never strip `price_unit=0` when the user intentionally asked for a free/sample item** (`مجاني` / `free` / `بسعر 0` / `لصفر`).
+- **Odoo 19 renamed `purchase.order.line` fields:** `product_uom` → `product_uom_id` and `taxes_id` → `tax_ids`. Always intersect candidate field lists with live `fields_get()` before calling `search_read` on line models.
 
 ## Verification
 
