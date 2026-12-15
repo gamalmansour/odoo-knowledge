@@ -34,8 +34,13 @@
 4. **Humanized Card Rendering (`card_renderer.py` + 6-language `locales/*.json`):**
    - Allow read-only `display_name`/`name` lookup for `_SAFE_DISPLAY_NAME_MODELS = {"res.users", "ir.model"}` on confirmation cards only.
    - Humanize `many2many` commands (`[[6, 0, [2]]]`, `[[4, 2, 0]]`, `[2]`) into comma-separated display names.
-   - Resolve `mail.activity.res_id` into `<Record Display Name> (#<res_id>)` using `res_model_id`.
+   - Resolve `mail.activity.res_id` into `<Record Display Name> (#<res_id>)` using `res_model_id` (supporting both `int` and `[id, name]` tuples).
    - Add localized `field_labels` (`summary`, `date_deadline`, `user_ids`, `res_model_id`, `res_id`, `activity_type_id`, `stage_id`, `client_order_ref`, `payment_term_id`) across all 6 locale catalogs (`ar/en/es/fr/de/it`).
+5. **Unified Read/Create/Update Document Routing & Update Card Identity (`document_routing.py`, `agent_loop.py`, `entity_resolver.py`, `tools.py`, `action_plan.py`, `card_renderer.py`):**
+   - Core invariant: **Verb = operation (`read`/`create`/`update`), Document noun = Odoo model.** `infer_explicit_document_model()` maps `"مهمة"`/`task` to `project.task` and `"نشاط"`/`activity` to `mail.activity` consistently across read, create, and update (while keeping personal-inbox `"مهامي"` free for `get_my_notifications`).
+   - Turn-level routing hints (`build_document_routing_turn_hint`) + deterministic runtime redirects (`check_model_mismatch_redirect` in `query_odoo_records`, `aggregate_odoo`, `resolve_entity`, and `ActionPlanService.propose()`) prevent prior-turn `mail.activity` momentum from hijacking `project.task` updates.
+   - `entity_resolver.py` surfaces `project_id`, `date_deadline`, `stage_id`, `partner_id`, `state`, `res_name` on candidates and blocks short-prefix session-cache fast-pathing (`len(q) < 0.65 * len(e)`) so ambiguous queries like `"TEST"` always query live Odoo and disambiguate all matches.
+   - Every `update` confirmation card renders `record_display_name (#id)` plus read-only identity context (`project_id`/`user_ids` for `project.task`, `res_model_id`+`res_id`+`user_id` for `mail.activity`, `partner_id` for commercial orders) without touching unchanged fields in `write()`.
 
 ## ⚠️ Pitfalls
 
@@ -56,4 +61,4 @@ Live verification on Solargy Odoo 19:
 
 ## References
 
-- Implementation: `odoo stander v2/secret_voice/core/safety/mail_activity_guard.py`, `plan_executor.py`, `write_invariants.py`, `card_renderer.py`, `agent/provider.py`, `agent/tools.py`, `agent/agent_loop.py`, `core/locales/*.json`
+- Implementation: `odoo stander v2/secret_voice/core/odoo/document_routing.py`, `safety/mail_activity_guard.py`, `safety/plan_executor.py`, `safety/write_invariants.py`, `safety/action_plan.py`, `safety/card_renderer.py`, `agent/agent_loop.py`, `agent/entity_resolver.py`, `agent/provider.py`, `agent/tools.py`, `core/locales/*.json`
