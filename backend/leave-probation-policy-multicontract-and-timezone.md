@@ -5,10 +5,10 @@
 | Category      | backend                                    |
 | Odoo Versions | 16, 17, 18, 19                             |
 | Severity      | 🟡 Medium                                  |
-| Last Verified | 2026-10-01                                 |
+| Last Verified | 2026-12-15                                 |
 | Author        | ENG/Gamal Mansour                          |
 
-**Tags:** `hr_holidays`, `leave_policy`, `probation`, `hr_version`, `timezone`
+**Tags:** `hr_holidays`, `leave_policy`, `probation`, `hr_version`, `timezone`, `probation_end_date`, `contract_renewal`
 
 ---
 
@@ -85,6 +85,8 @@ if not is_past_probation:
 
 ## ⚠️ Pitfalls
 
+- **Never anchor `hr.employee.probation_end_date` to `@api.depends('contract_date_start')` in Odoo 19:** `contract_date_start` tracks `current_version_id.contract_date_start`, so renewing a tenured employee's contract shifts `probation_end_date` forward by 1–3 years and triggers false probation expiry alerts. Always compute `probation_end_date` from `@api.depends('version_ids.contract_date_start', 'version_ids.active', 'contract_date_start')` using `min(v.contract_date_start for v in emp.sudo().with_context(active_test=False).version_ids if v.contract_date_start)` (even across 1-day renewal gaps, never `no_gap=True`).
+- **Guard the probation cron against pre-fix stale DB rows:** Because code-only deployments must not mutate existing rows during `-u`, defensively skip any candidate in the probation cron whose stored `probation_end_date` matches a non-earliest version's `contract_date_start + duration`, and ship an idempotent one-time `ir.actions.server` to repair existing shifted rows while leaving manual HR overrides intact.
 - Never rely on `rec.employee_id.contract_date_start` alone when checking tenure or probation in Odoo 19: always inspect `emp.version_ids` to find the earliest date.
 - Never take `.date()` directly on `fields.Datetime` without timezone conversion in leave calculations.
 - Always check if `current_service >= 90` or `probation_end_date <= today`: an employee with 1+ years of service is never in probation.
@@ -93,5 +95,5 @@ if not is_past_probation:
 
 Run test suite:
 ```bash
-python3 odoo-bin -c solargy.conf -d solargy --test-enable --test-tags=/solargy_hr:TestAttendancePolicy --stop-after-init
+./odoo-bin -c solargy.conf -d solargy -u solargy_hr --test-enable --test-tags /solargy_hr:TestProbation --stop-after-init
 ```
