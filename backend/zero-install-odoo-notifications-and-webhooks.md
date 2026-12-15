@@ -5,7 +5,7 @@
 | Category      | backend                                    |
 | Odoo Versions | 15, 16, 17, 18, 19                         |
 | Severity      | 🟡 Medium                                  |
-| Last Verified | 2026-12-13                                 |
+| Last Verified | 2026-12-15                                 |
 | Author        | ENG/Gamal Mansour                          |
 
 **Tags:** `mail.notification`, `mail.activity`, `mail.message`, `base.automation`, `webhook`, `zero-install`, `json-rpc`, `notifications`, `i18n`, `gender`, `hr.employee`, `res.partner.title`
@@ -86,6 +86,7 @@ When building an external assistant or messaging bridge (Telegram / WhatsApp) th
 - **English Odoo UI vs Arabic Chat Language (`en_US` trap):** Most MENA companies keep `res.users.lang = 'en_US'` in Odoo while chatting with the bot in Arabic. Never rely solely on `user_links.lang` for proactive pushes, digests, or button callbacks — persist an adaptive `user_links.chat_lang` inferred from the user's last few real messages (ignoring synthetic `[...]` markers, `/commands`, and Odoo reference codes like `INV/2026/001`), switching immediately when the user writes a multi-word phrase in another language while keeping `user_links.lang` untouched for Odoo RPC `context`.
 - **Restricted `hr.employee.gender` field breaking onboarding:** Never bundle `gender` into the main `hr.employee` `search_read` field list; non-HR users will hit `AccessError` and lose `department_id`/`job_title`. Always isolate `gender` in a separate `try/except` and fall back to `res.partner.title`.
 - **Prompt compaction stripping gender instructions:** When compacting long system prompts for local/fast models, always whitelist `User Gender:` and `جنس المستخدم:` in `_CRITICAL_SYSTEM_TOKENS` so grammatical-gender instructions survive compaction intact.
+- **Back-to-back morning summary collision & midnight due-reminder wakeup:** Running `3A` (new activities) and `3B` (daily overdue reminders) as independent sends inside the same poll cycle sends TWO nearly identical summary cards 250ms apart right after Quiet Hours end (breaking numbered follow-up context `1..N`), while disabling Quiet Hours (`quiet_start == quiet_end`) causes `3B` to fire at `00:00` midnight when `YYYY-MM-DD` rolls over. Always (1) collect `3A` and `3B` before sending and merge them into ONE unified card with contiguous `1..N` numbering (`activity_batch.py`) whenever both have items, (2) gate `3B` behind `resolve_due_reminder_hour()` (`quiet_end` for overnight quiet hours, or `digest_hour` clamped `>= 6` when quiet hours are off) so overdue backlog reminders never fire at midnight while instant new alerts still deliver 24/7, and (3) claim digest-covered due activities as `included_in_digest` so `3B` never repeats right behind the Morning Digest.
 
 ## Verification
 
@@ -97,5 +98,6 @@ PYTHONPATH=. python3 -m unittest tests/test_notifications.py -v
 ## References
 
 - `odoo stander v2/secret_voice/core/notifications/service.py`
+- `odoo stander v2/secret_voice/core/notifications/activity_batch.py`
 - `odoo stander v2/secret_voice/core/notifications/poller.py`
 - `odoo stander v2/secret_voice/core/notifications/webhook.py`
