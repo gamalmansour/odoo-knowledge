@@ -38,7 +38,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 | **[Views, QWeb Reports & Actions](#views-qweb-reports-actions)** | `views/` | **84** | XML views (Form, List, Kanban, Search, Gantt), QWeb PDF layouts, window actions, and XPath |
 | **[Frontend, OWL & POS UI](#frontend-owl-pos-ui)** | `frontend/` | **13** | OWL 2/3 components, JavaScript widgets, POS screens, Portal JS, and WebGL/Canvas client actions |
 | **[Backend, Controllers, APIs & Testing](#backend-controllers-apis-testing)** | `backend/` | **33** | HTTP/JSON-RPC controllers, REST auth, `TransactionCase`/`HttpCase` testing, server actions, and hardware bridges |
-| **[Security, ACLs & Multi-Company](#security-acls-multi-company)** | `security/` | **42** | Access rights (`ir.model.access.csv` / `ir.access.csv`), record rules (`ir.rule`), groups, and multi-company isolation |
+| **[Security, ACLs & Multi-Company](#security-acls-multi-company)** | `security/` | **43** | Access rights (`ir.model.access.csv` / `ir.access.csv`), record rules (`ir.rule`), groups, and multi-company isolation |
 | **[Performance & Query Optimization](#performance-query-optimization)** | `performance/` | **8** | SQL profiling, N+1 prevention, batch engines, PostgreSQL window functions, and caching |
 | **[Upgrades & Version Migrations](#upgrades-version-migrations)** | `upgrade/` | **35** | Version migrations (Odoo 15 → 20), breaking API changes, and code replacement cookbooks |
 | **[Data Migration & ETL Imports](#data-migration-etl-imports)** | `data_migration/` | **4** | Complex Excel/CSV imports, header auto-mapping, relational resolution, and barcode/product ETL |
@@ -489,7 +489,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 
 ### Security, ACLs & Multi-Company
 
-> **Folder:** `security/` · **Entries:** 42 · Access rights (`ir.model.access.csv` / `ir.access.csv`), record rules (`ir.rule`), groups, and multi-company isolation
+> **Folder:** `security/` · **Entries:** 43 · Access rights (`ir.model.access.csv` / `ir.access.csv`), record rules (`ir.rule`), groups, and multi-company isolation
 
 | # | File | Severity | Versions | Tags | Summary |
 |---:|---|---|---|---|---|
@@ -535,6 +535,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 | 40 | [stateless-staff-token-checks-exists-not-active-and-implied-groups.md](security/stateless-staff-token-checks-exists-not-active-and-implied-groups.md) | 🔴 Critical | All | `security`, `jwt`, `rest-api`, `res.users`, `active` | A Stateless Staff Token Outlives Offboarding: `exists()` Is Not `active`, and Groups Imply Each Other |
 | 41 | [stock-barcode-button-security-group.md](security/stock-barcode-button-security-group.md) | 🟢 Low | 17, 18, 19 | `security`, `owl`, `stock_barcode`, `access-rights` | Adding Security Group Access Rights to Stock Barcode OWL Buttons |
 | 42 | [webhook-fail-closed-without-channel-secret-disables-ecommerce.md](security/webhook-fail-closed-without-channel-secret-disables-ecommerce.md) | 🔴 Critical | All | `webhook`, `security`, `salla`, `ecommerce`, `hmac` | E-Commerce Webhook Fail-Closed Secret Enforcement Disables Live Store Subscriptions |
+| 43 | [odoo19-has-access-rpc-and-own-docs-sale-order-line-rule.md](security/odoo19-has-access-rpc-and-own-docs-sale-order-line-rule.md) | 🔴 Critical | 15, 16, 17, 18, 19 | `security`, `ir.rule`, `has_access`, `sale.order.line`, `account.move` | Odoo 18/19 JSON-RPC `has_access` Signature, Own-Documents `sale.order.line` Rule Crash, and Silent `account.move` Zero Trap |
 
 ### Performance & Query Optimization
 
