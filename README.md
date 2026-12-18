@@ -541,6 +541,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 | 44 | [webhook-fail-closed-without-channel-secret-disables-ecommerce.md](security/webhook-fail-closed-without-channel-secret-disables-ecommerce.md) | 🔴 Critical | All | `webhook`, `security`, `salla`, `ecommerce`, `hmac` | E-Commerce Webhook Fail-Closed Secret Enforcement Disables Live Store Subscriptions |
 | 45 | [x-forwarded-for-spoofing-bypasses-login-rate-limit.md](security/x-forwarded-for-spoofing-bypasses-login-rate-limit.md) | 🔴 Critical | All | `security`, `rate-limit`, `x-forwarded-for`, `reverse-proxy`, `brute-force` | X-Forwarded-For Spoofing Bypasses Login Brute-Force Rate Limits |
 | 46 | [multi-process-cache-staleness-admin-kill-switch.md](security/multi-process-cache-staleness-admin-kill-switch.md) | 🔴 Critical | All | `security`, `multi-tenant`, `cache-invalidation`, `kill-switch` | Multi-Process Cache Staleness: Admin Kill-Switch / Plan Change Not Reaching Bot Workers |
+| 47 | [encryption-key-dev-fallback-rotation-plaintext.md](security/encryption-key-dev-fallback-rotation-plaintext.md) | 🟡 Medium | All | `security`, `encryption`, `fernet`, `key-rotation`, `least-privilege` | Encryption-at-Rest Key: Silent Public Dev Key, No Rotation, Plaintext Passthrough |
 
 ### Performance & Query Optimization
 
@@ -750,7 +751,7 @@ odoo-knowledge/
 ├── views/                  ← 84 entries
 ├── frontend/               ← 13 entries
 ├── backend/                ← 34 entries
-├── security/               ← 46 entries
+├── security/               ← 47 entries
 ├── performance/            ← 8 entries
 ├── upgrade/                ← 35 entries
 ├── data_migration/         ← 4 entries
