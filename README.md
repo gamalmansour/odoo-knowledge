@@ -539,6 +539,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 | 42 | [stateless-staff-token-checks-exists-not-active-and-implied-groups.md](security/stateless-staff-token-checks-exists-not-active-and-implied-groups.md) | 🔴 Critical | All | `security`, `jwt`, `rest-api`, `res.users`, `active` | A Stateless Staff Token Outlives Offboarding: `exists()` Is Not `active`, and Groups Imply Each Other |
 | 43 | [stock-barcode-button-security-group.md](security/stock-barcode-button-security-group.md) | 🟢 Low | 17, 18, 19 | `security`, `owl`, `stock_barcode`, `access-rights` | Adding Security Group Access Rights to Stock Barcode OWL Buttons |
 | 44 | [webhook-fail-closed-without-channel-secret-disables-ecommerce.md](security/webhook-fail-closed-without-channel-secret-disables-ecommerce.md) | 🔴 Critical | All | `webhook`, `security`, `salla`, `ecommerce`, `hmac` | E-Commerce Webhook Fail-Closed Secret Enforcement Disables Live Store Subscriptions |
+| 45 | [x-forwarded-for-spoofing-bypasses-login-rate-limit.md](security/x-forwarded-for-spoofing-bypasses-login-rate-limit.md) | 🔴 Critical | All | `security`, `rate-limit`, `x-forwarded-for`, `reverse-proxy`, `brute-force` | X-Forwarded-For Spoofing Bypasses Login Brute-Force Rate Limits |
 
 ### Performance & Query Optimization
 
@@ -748,7 +749,7 @@ odoo-knowledge/
 ├── views/                  ← 84 entries
 ├── frontend/               ← 13 entries
 ├── backend/                ← 34 entries
-├── security/               ← 44 entries
+├── security/               ← 45 entries
 ├── performance/            ← 8 entries
 ├── upgrade/                ← 35 entries
 ├── data_migration/         ← 4 entries
