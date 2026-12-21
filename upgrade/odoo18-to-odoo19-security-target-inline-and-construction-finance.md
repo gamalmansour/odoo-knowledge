@@ -71,6 +71,7 @@ Element '<xpath expr="//field[@name='ref']">' matches multiple elements
 
 - **Search View `<group>` Attributes:** Remove legacy `expand="0" string="Group By"` from `<group>` inside `<search>` views in Odoo 19; use plain `<group>`.
 - **Conflicting `invisible` + `required` on Workflow Fields:** Audit form fields for impossible combinations like `invisible="state in ['draft', 'submitted']" required="state == 'submitted'"` (which deadlocks approval buttons in UI).
+- **QWeb Python f-strings Crash in Odoo 19 (`NameError: name 'doc' is not defined`):** Odoo 19's QWeb AST compiler does not rewrite variable names inside Python f-strings (`t-esc="f'{doc.amount:,.2f}'"`). Always use `t-out="'{:,.2f}'.format(doc.amount)"` or `t-field` instead, and verify every QWeb report with `_render_qweb_html()` in tests.
 
 ## Verification
 
