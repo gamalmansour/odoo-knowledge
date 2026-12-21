@@ -5,7 +5,7 @@
 | Category      | backend                                    |
 | Odoo Versions | 15, 16, 17, 18, 19                         |
 | Severity      | 🔴 Critical                                |
-| Last Verified | 2026-12-07                                 |
+| Last Verified | 2026-12-21                                 |
 | Author        | ENG/Gamal Mansour                          |
 
 **Tags:** `jsonrpc`, `multi-version`, `formatted_read_group`, `read_group`, `get_view`, `has_access`, `odoo-online`, `zero-install`
@@ -59,6 +59,8 @@ Also pair multi-version discovery with a cheap `schema_hash` (`odoo_version` + i
 - **Propagate `context` (`lang`, `tz`, `company_id`, `allowed_company_ids`) on every RPC:** multi-company in Odoo is a context concern, not only a domain filter.
 - **Zero-Install Security Honesty:** A single service account over `/jsonrpc` does NOT enforce per-user `ir.rule` unless each user authenticates with their own Odoo API key (`per_user_api_key` mode) or a server-side bridge addon uses `with_user(uid)`.
 - **FastAPI + `from __future__ import annotations`:** When defining FastAPI webhook routes inside a factory function, always import `Request` at module global scope (not inside the factory function), otherwise FastAPI fails to resolve the postponed `"Request"` string annotation and rejects every webhook with `422 Unprocessable Entity`.
+- **Group-Level Cohort Set-Diff (`A \ B`, `B \ A`, `A ∩ B`) on `formatted_read_group` / `read_group`:** Never compute "visited/sold in Month A but NOT Month B" by comparing `top_groups[:15]` preview slices or calling `search_read(limit=15)` — both silently truncate high-cardinality dimensions. Instead, reuse `aggregate_group()` ONLY for side(s) that hit the preview cap with a bounded `limit=5000` (fast Postgres `GROUP BY`), strip null/unassigned keys (`False`, `None`, `""`), skip date/time granularities (`:month`, `:day`), and compute exact set differences + retention % deterministically in Python (flagging `fetch_capped=True` if either side hits 5,000).
+- **Future Upper Date-Bound Mislabeling:** On models with scheduled/planned records (`sale.visit`, `hr.leave`, `calendar.event`, `sale.order`), filtering `<= YYYY-MM-31` mid-month includes future records; always emit a date-bound notice when any domain upper bound exceeds `today_local` so replies never label full-month totals as "up to today".
 
 ## Verification
 
