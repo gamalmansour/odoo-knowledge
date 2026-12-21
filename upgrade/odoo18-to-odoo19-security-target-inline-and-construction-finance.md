@@ -72,6 +72,7 @@ Element '<xpath expr="//field[@name='ref']">' matches multiple elements
 - **Search View `<group>` Attributes:** Remove legacy `expand="0" string="Group By"` from `<group>` inside `<search>` views in Odoo 19; use plain `<group>`.
 - **Conflicting `invisible` + `required` on Workflow Fields:** Audit form fields for impossible combinations like `invisible="state in ['draft', 'submitted']" required="state == 'submitted'"` (which deadlocks approval buttons in UI).
 - **QWeb Python f-strings Crash in Odoo 19 (`NameError: name 'doc' is not defined`):** Odoo 19's QWeb AST compiler does not rewrite variable names inside Python f-strings (`t-esc="f'{doc.amount:,.2f}'"`). Always use `t-out="'{:,.2f}'.format(doc.amount)"` or `t-field` instead, and verify every QWeb report with `_render_qweb_html()` in tests.
+- **`check_company=True` + Unpopulated `related` `company_id` = Empty Dropdown Deadlock:** Never pair `check_company=True` on a selection field (`custodian_id`) with a `company_id` defined solely as `related='parent_id.company_id'` without a default. On new records before `parent_id` is chosen, `company_id` is `False`, causing Odoo's auto-injected multi-company domain to filter out every company-bound record. Always define `company_id` with `default=lambda self: self.env.company`.
 
 ## Verification
 
