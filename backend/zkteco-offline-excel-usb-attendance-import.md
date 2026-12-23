@@ -5,7 +5,7 @@
 | Category      | backend                                    |
 | Odoo Versions | 16, 17, 18, 19                             |
 | Severity      | 🔴 Critical                                |
-| Last Verified | 2026-09-29                                 |
+| Last Verified | 2026-12-23                                 |
 | Author        | ENG/Gamal Mansour                          |
 
 **Tags:** `zkteco`, `biometric`, `excel-import`, `usb-attendance`, `hr_attendance`, `openpyxl`, `xlrd`, `auto-linking`, `odoo19`
@@ -109,9 +109,12 @@ new_att = Attendance.create({
 })
 ```
 
-### 4. Chronological Sorting & 60-Second Debounce
+### 4. Chronological Sorting & Strict Debounce (`< debounce_sec` + First-In / Last-Out Check-Out Guarantee)
 
-Sort all parsed rows chronologically `(pin, punch_datetime)` before evaluation. Skip any punches that occur within 60 seconds of the previous punch for the same employee to eliminate sensor bouncing.
+Sort all parsed rows chronologically `(pin, punch_datetime)` before evaluation, and enforce two strict debounce rules:
+- **Use strict `< debounce_sec` (`punch_time > threshold_time`), never `<=` (`>=`):** ZKTeco Excel exports (`.xls`/`.xlsx`) omit seconds (`4:59 PM` → `16:59:00`, `5:00 PM` → `17:00:00`, exact delta = `60s`). Using `>=` drops the `17:00:00` punch on a 60-second debounce window.
+- **Under `first_last` policy, keep earliest Check-In and latest Check-Out:** Still debounce morning double-taps within `< debounce_sec` of `check_in` (so a double-tap at arrival never sets `check_out = check_in + 10s`) and exact 0-second duplicates, but **always allow a later end-of-day punch** (when `punch_time - check_in >= debounce_sec` and `punch_time > check_out`) to advance `check_out` to the latest timestamp rather than freezing `check_out` at an earlier tap (`16:59:45` vs `17:00:05`).
+- **Honor `debounce_seconds == 0`:** Never write `device.debounce_seconds or 60` (which silently turns `0` into `60`); check `is not None`.
 
 ---
 
@@ -133,6 +136,11 @@ Sort all parsed rows chronologically `(pin, punch_datetime)` before evaluation. 
    - Always force chronological ascending sort: `self.sorted(lambda l: l.punch_time)`.
    - Group records by `(employee, local_calendar_date)` in device timezone.
    - For `first_last` policy, pass BOTH `check_in` and `check_out` simultaneously in the initial `Attendance.create({'check_in': ..., 'check_out': ...})` dict to bypass open-session validation conflicts completely.
+7. **Exact 60-Second Debounce Boundary (`>=`) & Freezing Check-Out on End-of-Day Double-Taps:**
+   - ZKTeco `.xls`/`.xlsx` exports drop seconds (`4:59 PM` → `16:59:00`, `5:00 PM` → `17:00:00`), producing an exact `60.0`-second delta. Checking `('punch_time', '>=', punch_time - timedelta(seconds=60))` discards the `17:00:00` punch, freezing `check_out` at `16:59:00` and triggering false 1-minute early-departure penalties (`0.25 day`) across every employee who taps at `16:59` and `17:00` (observed live: 40 check-outs / 7 false early-out penalties in a single payroll cycle).
+   - Under `first_last` policy, a genuine end-of-day double-tap within `< 60s` (e.g., `16:59:45` then `17:00:05`) must advance `check_out` to the **latest** punch while morning double-taps (`punch_time - check_in < debounce_sec`) and 0-second exact duplicates stay debounced.
+   - In single-log `action_reprocess()`, always allow a single selected later punch to extend `day_attendance.check_out` when `punch_time - check_in >= debounce_sec` (do not gate check-out updates on `len(accepted_logs) > 1`).
+   - Ship an idempotent one-time Server Action (`action_recover_debounced_checkouts`) that skips closed/validated payslip periods to recover already-ignored check-outs safely on production.
 
 ---
 
