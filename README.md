@@ -337,6 +337,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 | 204 | [writable-related-field-on-line-model-triggers-parent-access-error.md](orm/writable-related-field-on-line-model-triggers-parent-access-error.md) | 🔴 Critical | 15, 16, 17, 18, 19 (All) | `orm`, `related`, `readonly`, `AccessError`, `sale.order.line` | Writable `related=` (`readonly=False`) on Transaction Lines Triggers Parent Master-Data `AccessError` |
 | 205 | [write-override-atomicity-pattern.md](orm/write-override-atomicity-pattern.md) | 🔴 Critical | All (14, 15, 16, 17, 18, 19) | `write`, `override`, `atomicity`, `state-machine`, `transaction` | write() Override — State Changes Must Come AFTER super().write() |
 | 206 | [xmlid-substitution-fails-in-python-field-domain.md](orm/xmlid-substitution-fails-in-python-field-domain.md) | 🟡 Medium | All | `orm`, `domain`, `fields`, `xmlid`, `ref` | `%(module.xmlid)d` does not substitute inside a Python field `domain=` |
+| 207 | [partner-child-address-customer-rank-and-user-fkey.md](orm/partner-child-address-customer-rank-and-user-fkey.md) | 🔴 Critical | 15, 16, 17, 18, 19 | `res.partner`, `customer_rank`, `delivery-address`, `res_partner_user_id_fkey`, `ForeignKeyViolation` | Odoo `res.partner` Child Addresses (`type='delivery'`) Trigger Customer Constraints & Misleading `res_partner_user_id_fkey` "Record Being Deleted" Error |
 
 ### Views, QWeb Reports & Actions
 
@@ -753,7 +754,7 @@ odoo-knowledge/
 ├── TEMPLATE.md             ← Standard entry template
 ├── setup/                  ← 48 entries
 ├── database/               ← 7 entries
-├── orm/                    ← 206 entries
+├── orm/                    ← 207 entries
 ├── views/                  ← 84 entries
 ├── frontend/               ← 13 entries
 ├── backend/                ← 34 entries
