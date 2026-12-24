@@ -66,15 +66,18 @@ def slugify_xmlid(text: str) -> str:
 # Scoped Value ID:    netx_ecom.val_ram__8_gb   (vs netx_ecom.val_storage__8_gb)
 ```
 
-### 2. Strict 4-File Dependency-Ordered Import Package (Pure Import Columns Only)
+### 2. Strict 5-File Top-Level Dependency-Ordered Import Package (Pure Import Columns Only)
 
-| Step | File | Exact Columns | Notes |
-|---|---|---|---|
-| **1a** | `01a_parent_categories.xlsx` | `External ID`, `Name` | Top-level parent categories only — committed to DB first. |
-| **1b** | `01b_child_categories.xlsx` | `External ID`, `Name`, `Parent Category/External ID` | Children reference committed parent XML IDs (repeat `01c` for depth 3 if needed). |
-| **2** | `02_attributes.xlsx` | `External ID`, `Name`, `Values/External ID`, `Values/Name` | Creates both Attribute XML IDs and attribute-scoped Value XML IDs in one `One2many` import. |
-| **3** | `03_products_import.xlsx` | `External ID`, `E-commerce Category/External ID`, `E-commerce Attributes/Attribute/External ID`, `E-commerce Attributes/Attribute Value/External ID` | Exact `ir.model.data` resolution — zero `name_search`, zero demo collisions, zero `Display Name` or accounting fields touched. |
-| **QA** | `04_qa_review_report.xlsx` | *(Human review only — never imported)* | Keep all counts, `Full Path`, `Product Name`, `Excluded Items`, and audit flags strictly in a separate workbook. |
+> **Critical Odoo Core Fact (`ir_fields.py:_str_to_one2many` + `models.py:_load_records`):** Importing `Values/External ID` as a **nested `One2many`** inside the parent Attributes sheet does **NOT** create `ir.model.data` XML IDs! `_str_to_one2many` passes `writable['id'] = record['id']` to `Command.create()`, which `Model.create()` silently ignores. Only **top-level imports** register XML IDs in `ir.model.data`. Therefore, child records that will be referenced by XML ID downstream MUST be imported at the **top level** of their own model (`02b`).
+
+| Step | File | Target Model | Exact Columns | Notes |
+|---|---|---|---|---|
+| **1a** | `01a_parent_categories.xlsx` | E-commerce Categories | `External ID`, `Name` | Top-level parent categories — committed to `ir.model.data` first. |
+| **1b** | `01b_child_categories.xlsx` | E-commerce Categories | `External ID`, `Name`, `Parent Category/External ID` | Children reference committed parent XML IDs (repeat `01c` for depth 3 if needed). |
+| **2a** | `02a_attributes.xlsx` | E-commerce Attributes | `External ID`, `Name` | Top-level attributes — registers `<prefix>.attr_*` in `ir.model.data`. |
+| **2b** | `02b_attribute_values.xlsx` | E-commerce Attribute Values | `External ID`, `Name`, `Attribute/External ID` | Top-level values (open via menu or `?debug=1#action=import&model=<value_model>`) — registers every `<prefix>.val_*` in `ir.model.data`! |
+| **3** | `03_products_import.xlsx` | `product.template` | `External ID`, `E-commerce Category/External ID`, `E-commerce Attributes/Attribute/External ID`, `E-commerce Attributes/Attribute Value/External ID` | Exact `ir.model.data` resolution — zero `name_search`, zero demo collisions, zero `Display Name` or accounting fields touched. |
+| **QA** | `04_qa_review_report.xlsx` | *(Human review only)* | *(Never imported)* | Keep all counts, `Full Path`, `Product Name`, `Excluded Items`, and audit flags strictly in a separate workbook. |
 
 ### 3. Pre-Import Cleanup on Existing Databases
 - If a prior test import already created categories/attributes **by Name without External IDs**, delete those un-linked test records first to keep dropdowns clean.
