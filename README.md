@@ -28,13 +28,13 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 
 ## 📂 Repository Architecture & Categories
 
-### Part I — Odoo ERP Core & Enterprise Architecture (562 Entries)
+### Part I — Odoo ERP Core & Enterprise Architecture (563 Entries)
 
 | Category | Folder | Entries | Scope |
 |---|---|---:|---|
 | **[Setup & Environment](#setup-environment)** | `setup/` | **48** | Installation, environment configuration, OS dependencies, multi-instance setups, and pre-sales seeding |
 | **[Database & PostgreSQL](#database-postgresql)** | `database/` | **7** | PostgreSQL administration, ownership (`datdba`), schema privileges, safe truncation, and DB lifecycle |
-| **[ORM, Models & Business Logic](#orm-models-business-logic)** | `orm/` | **207** | Models, fields, `@api.depends`, `@api.constrains`, CRUD overrides, and accounting/stock/HR domain logic |
+| **[ORM, Models & Business Logic](#orm-models-business-logic)** | `orm/` | **208** | Models, fields, `@api.depends`, `@api.constrains`, CRUD overrides, and accounting/stock/HR domain logic |
 | **[Views, QWeb Reports & Actions](#views-qweb-reports-actions)** | `views/` | **84** | XML views (Form, List, Kanban, Search, Gantt), QWeb PDF layouts, window actions, and XPath |
 | **[Frontend, OWL & POS UI](#frontend-owl-pos-ui)** | `frontend/` | **13** | OWL 2/3 components, JavaScript widgets, POS screens, Portal JS, and WebGL/Canvas client actions |
 | **[Backend, Controllers, APIs & Testing](#backend-controllers-apis-testing)** | `backend/` | **35** | HTTP/JSON-RPC controllers, REST auth, `TransactionCase`/`HttpCase` testing, server actions, and hardware bridges |
@@ -127,7 +127,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 
 ### ORM, Models & Business Logic
 
-> **Folder:** `orm/` · **Entries:** 207 · Models, fields, `@api.depends`, `@api.constrains`, CRUD overrides, and accounting/stock/HR domain logic
+> **Folder:** `orm/` · **Entries:** 208 · Models, fields, `@api.depends`, `@api.constrains`, CRUD overrides, and accounting/stock/HR domain logic
 
 | # | File | Severity | Versions | Tags | Summary |
 |---:|---|---|---|---|---|
@@ -331,13 +331,14 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 | 198 | [two-way-hr-employee-res-users-supervisor-sync-and-team-scoping.md](orm/two-way-hr-employee-res-users-supervisor-sync-and-team-scoping.md) | 🔴 Critical | 16, 17, 18, 19 | `hr.employee`, `res.users`, `supervisor`, `hierarchy`, `sync` | Two-Way HR Employee and Res Users Supervisor Sync with Cycle Prevention and Team Scoping |
 | 199 | [undecorated-create-override-breaks-ui-creation-only.md](orm/undecorated-create-override-breaks-ui-creation-only.md) | 🔴 Critical | 15, 16, 17, 18, 19 | `orm`, `create`, `model_create_multi`, `api-decorator`, `call_kw` | Undecorated `create()` override breaks creation from the UI while server-side create keeps working |
 | 200 | [undefined-ir-sequence-silently-names-every-record-new.md](orm/undefined-ir-sequence-silently-names-every-record-new.md) | 🔴 Critical | All | `ir.sequence`, `next_by_code`, `data-quality`, `silent-failure`, `naming` | An Undefined ir.sequence Silently Names Every Record "New" |
-| 201 | [v18-analytic-distribution-search-limitation.md](orm/v18-analytic-distribution-search-limitation.md) | 🟡 Medium | 16, 17, 18, 19 | `analytic_distribution`, `account.move.line`, `search`, `orm`, `v18` | V18 Analytic Distribution Search Limitation on Account Moves |
-| 202 | [verify-total-preserved-when-redistributing-stored-cost.md](orm/verify-total-preserved-when-redistributing-stored-cost.md) | 🔴 Critical | All | `orm`, `computed-fields`, `store`, `rollup`, `money` | Redistributing a stored cost aggregate: verify the TOTAL is preserved (Σsources == Σsinks), not just that tests pass |
-| 203 | [wafi-escrow-disbursement-retention-gate.md](orm/wafi-escrow-disbursement-retention-gate.md) | 🔴 Critical | 16, 17, 18, 19 | `orm`, `realestate`, `wafi`, `escrow`, `retention` | Wafi Escrow Account Integration: Statutory 5% Defect Retention Protection and Milestone Disbursement Controls |
-| 204 | [web-read-empty-recordset-cleanup-attributeerror-bool-origin.md](orm/web-read-empty-recordset-cleanup-attributeerror-bool-origin.md) | 🔴 Critical | 17, 18, 19 | `orm`, `web_read`, `cleanup`, `many2one`, `empty-recordset` | web_read() Override Returning Dummy Row with id=False Crashes UI with AttributeError: 'bool' object has no attribute 'origin' |
-| 205 | [writable-related-field-on-line-model-triggers-parent-access-error.md](orm/writable-related-field-on-line-model-triggers-parent-access-error.md) | 🔴 Critical | 15, 16, 17, 18, 19 (All) | `orm`, `related`, `readonly`, `AccessError`, `sale.order.line` | Writable `related=` (`readonly=False`) on Transaction Lines Triggers Parent Master-Data `AccessError` |
-| 206 | [write-override-atomicity-pattern.md](orm/write-override-atomicity-pattern.md) | 🔴 Critical | All (14, 15, 16, 17, 18, 19) | `write`, `override`, `atomicity`, `state-machine`, `transaction` | write() Override — State Changes Must Come AFTER super().write() |
-| 207 | [xmlid-substitution-fails-in-python-field-domain.md](orm/xmlid-substitution-fails-in-python-field-domain.md) | 🟡 Medium | All | `orm`, `domain`, `fields`, `xmlid`, `ref` | `%(module.xmlid)d` does not substitute inside a Python field `domain=` |
+| 201 | [utm-medium-source-safe-delete-and-unique-names.md](orm/utm-medium-source-safe-delete-and-unique-names.md) | 🟡 Medium | 17, 18, 19 | `utm.medium`, `utm.source`, `utm.mixin`, `_get_unique_names`, `ondelete` | UTM Medium & Source Safe Deletion (Core Guards, RESTRICT FKs, and `_get_unique_names` Archived Name Collision) |
+| 202 | [v18-analytic-distribution-search-limitation.md](orm/v18-analytic-distribution-search-limitation.md) | 🟡 Medium | 16, 17, 18, 19 | `analytic_distribution`, `account.move.line`, `search`, `orm`, `v18` | V18 Analytic Distribution Search Limitation on Account Moves |
+| 203 | [verify-total-preserved-when-redistributing-stored-cost.md](orm/verify-total-preserved-when-redistributing-stored-cost.md) | 🔴 Critical | All | `orm`, `computed-fields`, `store`, `rollup`, `money` | Redistributing a stored cost aggregate: verify the TOTAL is preserved (Σsources == Σsinks), not just that tests pass |
+| 204 | [wafi-escrow-disbursement-retention-gate.md](orm/wafi-escrow-disbursement-retention-gate.md) | 🔴 Critical | 16, 17, 18, 19 | `orm`, `realestate`, `wafi`, `escrow`, `retention` | Wafi Escrow Account Integration: Statutory 5% Defect Retention Protection and Milestone Disbursement Controls |
+| 205 | [web-read-empty-recordset-cleanup-attributeerror-bool-origin.md](orm/web-read-empty-recordset-cleanup-attributeerror-bool-origin.md) | 🔴 Critical | 17, 18, 19 | `orm`, `web_read`, `cleanup`, `many2one`, `empty-recordset` | web_read() Override Returning Dummy Row with id=False Crashes UI with AttributeError: 'bool' object has no attribute 'origin' |
+| 206 | [writable-related-field-on-line-model-triggers-parent-access-error.md](orm/writable-related-field-on-line-model-triggers-parent-access-error.md) | 🔴 Critical | 15, 16, 17, 18, 19 (All) | `orm`, `related`, `readonly`, `AccessError`, `sale.order.line` | Writable `related=` (`readonly=False`) on Transaction Lines Triggers Parent Master-Data `AccessError` |
+| 207 | [write-override-atomicity-pattern.md](orm/write-override-atomicity-pattern.md) | 🔴 Critical | All (14, 15, 16, 17, 18, 19) | `write`, `override`, `atomicity`, `state-machine`, `transaction` | write() Override — State Changes Must Come AFTER super().write() |
+| 208 | [xmlid-substitution-fails-in-python-field-domain.md](orm/xmlid-substitution-fails-in-python-field-domain.md) | 🟡 Medium | All | `orm`, `domain`, `fields`, `xmlid`, `ref` | `%(module.xmlid)d` does not substitute inside a Python field `domain=` |
 
 ### Views, QWeb Reports & Actions
 
@@ -756,7 +757,7 @@ odoo-knowledge/
 ├── TEMPLATE.md             ← Standard entry template
 ├── setup/                  ← 48 entries
 ├── database/               ← 7 entries
-├── orm/                    ← 207 entries
+├── orm/                    ← 208 entries
 ├── views/                  ← 84 entries
 ├── frontend/               ← 13 entries
 ├── backend/                ← 35 entries
@@ -770,7 +771,7 @@ odoo-knowledge/
 └── cross_platform/         ← 20 entries
 ```
 
-- **Total Indexed Entries:** 582 (562 Odoo ERP + 20 Cross-Platform R&D)
+- **Total Indexed Entries:** 583 (563 Odoo ERP + 20 Cross-Platform R&D)
 - **Last Synchronized:** 2026-12-24
 - **Lead Author & Maintainer:** ENG/Gamal Mansour
 - **Contributors:** ENG/Gamal Mansour, ENG/Mohamed Saber, ENG/Mohamed Hamdy
