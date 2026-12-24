@@ -5,7 +5,7 @@
 | Category      | upgrade                                    |
 | Odoo Versions | 16, 17, 18, 19                             |
 | Severity      | 🔴 Critical                                |
-| Last Verified | 2026-11-19                                 |
+| Last Verified | 2026-12-24                                 |
 | Author        | ENG/Gamal Mansour                          |
 
 **Tags:** `pdfrw`, `PyPDF2`, `pypdf`, `odoo.tools.pdf`, `AcroForm`, `ModuleNotFoundError`, `upgrade`
@@ -65,6 +65,7 @@ def fill_pdf_bytes(template_bytes: bytes, data: dict[str, Any]) -> bytes:
 - **`clone_reader_document_root` vs `clone_document_from_reader`:** In `PyPDF2 2.x`, calling `writer.clone_reader_document_root(reader)` clones ONLY the root catalog with **zero pages** (`len(writer.pages) == 0`), causing `fill_form_fields_pdf` to silently skip all fields and output blank form values! Always use `writer.clone_document_from_reader(reader)` (or `writer.append(reader)` on `pypdf >= 3.0`).
 - **Odoo `False` Values in Relational/Char Fields:** Empty Odoo fields evaluate to `False`, which `str(False)` turns into literal `"False"` on printed certificates. Always sanitize `None` and `False` to `''` before calling `fill_form_fields_pdf`.
 - **Hardcoded `/tmp/` Paths:** Never write filled certificates to a fixed `/tmp/cert.pdf` path inside a loop; concurrent requests overwrite each other's files or raise `FileNotFoundError` on `os.remove()`. Always use `io.BytesIO`.
+- **`PyPDF2 2.x` `update_page_form_field_values(..., auto_regenerate=False)` & Overlay `add_page()` Trap:** `PyPDF2 2.12.1`'s `update_page_form_field_values(page, fields, flags=...)` does **not** accept `auto_regenerate=False` (a `pypdf >= 3.0` kwarg); wrapping it in `except Exception: pass` silently produces blank PDFs. Always fall back on `TypeError` to calling it without `auto_regenerate`, and when merging a ReportLab signature overlay onto a filled AcroForm PDF, clone the document (`clone_document_from_reader` / `append`) instead of rebuilding with `writer.add_page(page)` (which drops `/Root/AcroForm`).
 
 ## Verification
 
