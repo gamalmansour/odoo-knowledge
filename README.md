@@ -42,7 +42,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 | **[Performance & Query Optimization](#performance-query-optimization)** | `performance/` | **8** | SQL profiling, N+1 prevention, batch engines, PostgreSQL window functions, and caching |
 | **[Upgrades & Version Migrations](#upgrades-version-migrations)** | `upgrade/` | **36** | Version migrations (Odoo 15 → 20), breaking API changes, and code replacement cookbooks |
 | **[Data Migration & ETL Imports](#data-migration-etl-imports)** | `data_migration/` | **6** | Complex Excel/CSV imports, header auto-mapping, relational resolution, and barcode/product ETL |
-| **[Deployment & Production DevOps](#deployment-production-devops)** | `deployment/` | **3** | Ubuntu production provisioning, Nginx, Systemd, SSL, and zero-downtime upgrade safety |
+| **[Deployment & Production DevOps](#deployment-production-devops)** | `deployment/` | **4** | Ubuntu production provisioning, Nginx, Systemd, SSL, and zero-downtime upgrade safety |
 | **[Enterprise Best Practices & Compliance](#enterprise-best-practices-compliance)** | `Best Practices/` | **29** | ERP architecture, Saudi (ZATCA, Etimad, GTPL, SBC, Wafi, Nitaqat) & Egyptian compliance, and audit protocols |
 | **[Localization, Integrations & Misc](#localization-integrations-misc)** | `misc/` | **38** | Arabic `i18n`/`.po` mechanics, ZATCA/SdI e-invoicing, Salla webhooks, SEO sitemaps, and Odoo Apps Store standards |
 
@@ -621,13 +621,14 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 
 ### Deployment & Production DevOps
 
-> **Folder:** `deployment/` · **Entries:** 3 · Ubuntu production provisioning, Nginx, Systemd, SSL, and zero-downtime upgrade safety
+> **Folder:** `deployment/` · **Entries:** 4 · Ubuntu production provisioning, Nginx, Systemd, SSL, and zero-downtime upgrade safety
 
 | # | File | Severity | Versions | Tags | Summary |
 |---:|---|---|---|---|---|
-| 1 | [noupdate-security-file-skips-existing-records-on-upgrade.md](deployment/noupdate-security-file-skips-existing-records-on-upgrade.md) | 🔴 Critical | All | `noupdate`, `security`, `file`, `skips`, `existing` | A noupdate security file silently skips EXISTING records on upgrade |
-| 2 | [odoo-18-production-ubuntu-setup-with-nginx-and-systemd.md](deployment/odoo-18-production-ubuntu-setup-with-nginx-and-systemd.md) | 🔴 Critical | 17, 18 | `odoo17`, `odoo18`, `deployment`, `ubuntu`, `lxc` | Odoo 18.0 Community Production Installation on Ubuntu 24.04/22.04 LTS |
-| 3 | [translate-true-change-crashes-until-module-upgrade.md](deployment/translate-true-change-crashes-until-module-upgrade.md) | 🔴 Critical | All | `translate`, `true`, `change`, `crashes`, `until` | Flipping a field to translate=True crashes ALL reads until the module is upgraded |
+| 1 | [meta-whatsapp-cloud-api-production-setup-pitfalls.md](deployment/meta-whatsapp-cloud-api-production-setup-pitfalls.md) | 🟡 Medium | All | `whatsapp`, `meta_cloud_api`, `webhook`, `subscribed_apps`, `system_user` | Meta WhatsApp Cloud API Production Setup Pitfalls (`subscribed_apps`, `PENDING` Test Number Registration & System User Naming) |
+| 2 | [noupdate-security-file-skips-existing-records-on-upgrade.md](deployment/noupdate-security-file-skips-existing-records-on-upgrade.md) | 🔴 Critical | All | `noupdate`, `security`, `file`, `skips`, `existing` | A noupdate security file silently skips EXISTING records on upgrade |
+| 3 | [odoo-18-production-ubuntu-setup-with-nginx-and-systemd.md](deployment/odoo-18-production-ubuntu-setup-with-nginx-and-systemd.md) | 🔴 Critical | 17, 18 | `odoo17`, `odoo18`, `deployment`, `ubuntu`, `lxc` | Odoo 18.0 Community Production Installation on Ubuntu 24.04/22.04 LTS |
+| 4 | [translate-true-change-crashes-until-module-upgrade.md](deployment/translate-true-change-crashes-until-module-upgrade.md) | 🔴 Critical | All | `translate`, `true`, `change`, `crashes`, `until` | Flipping a field to translate=True crashes ALL reads until the module is upgraded |
 
 ### Enterprise Best Practices & Compliance
 
