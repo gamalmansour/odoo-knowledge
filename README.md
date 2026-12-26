@@ -494,6 +494,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 | 34 | [zkteco-adms-push-biometric-attendance-integration.md](backend/zkteco-adms-push-biometric-attendance-integration.md) | 🔴 Critical | 16, 17, 18, 19 | `zkteco`, `biometric`, `adms`, `iclock`, `attendance` | ZKTeco Native ADMS / IClock Push Protocol Direct Integration with Odoo Attendance |
 | 35 | [zkteco-biotime-central-rest-api-cloud-odoo.md](backend/zkteco-biotime-central-rest-api-cloud-odoo.md) | 🔴 Critical | 16, 17, 18, 19 | `zkteco`, `biotime`, `hr_attendance`, `odoo.sh`, `biometric` | Cloud Odoo.sh Biometric Attendance Sync via Central ZKTeco BioTime REST API vs Direct TCP 4370 |
 | 36 | [zkteco-offline-excel-usb-attendance-import.md](backend/zkteco-offline-excel-usb-attendance-import.md) | 🔴 Critical | 16, 17, 18, 19 | `zkteco`, `biometric`, `excel-import`, `usb-attendance`, `hr_attendance` | ZKTeco Offline USB Excel & DAT Attendance Import with Auto-Linking and Open-Session Safety |
+| 37 | [odoo18-stock-movement-summary-valuation-and-lot-allocation.md](backend/odoo18-stock-movement-summary-valuation-and-lot-allocation.md) | 🟡 Medium | 17, 18 | `stock`, `stock_account`, `stock_valuation_layer`, `stock_move_line`, `lot`, `reporting`, `xlsxwriter` | Odoo 18 Stock Movement Summary & Stock Card: Multi-Lot SVL Allocation, Valuation-Only Layers & Internal Transfer Costing |
 
 ### Security, ACLs & Multi-Company
 
@@ -763,7 +764,7 @@ odoo-knowledge/
 ├── orm/                    ← 209 entries
 ├── views/                  ← 84 entries
 ├── frontend/               ← 13 entries
-├── backend/                ← 36 entries
+├── backend/                ← 37 entries
 ├── security/               ← 48 entries
 ├── performance/            ← 8 entries
 ├── upgrade/                ← 36 entries
