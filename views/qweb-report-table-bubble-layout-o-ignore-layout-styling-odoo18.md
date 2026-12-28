@@ -49,8 +49,9 @@ In Odoo 18 (`addons/web/static/src/webclient/actions/reports/report_tables.scss`
 
 ## ⚠️ Pitfalls
 
+- **CRITICAL — `rtlcss` flips `direction: rtl;` into `direction: ltr;` in RTL PDF bundles:** Never write bare `direction: rtl;` or `direction: ltr;` inside Odoo report SCSS files (`web.report_assets_common`). When Odoo renders an Arabic (`ar_001`) PDF, `rtlcss` compiles `web.report_assets_common.rtl.min.css` and **inverts** `direction: rtl;` to `direction: ltr;` (reversing all table columns in `wkhtmltopdf` even when HTML preview looked RTL under an English user session!). Always annotate forced direction/alignment rules with `/*rtl:ignore*/` AND set `dir="rtl"` / `dir="ltr"` directly in QWeb HTML.
 - **Removing `o_main_table` completely:** Core modules like `sale_product_matrix` inherit `sale.report_saleorder_document` using `xpath expr="//table[hasclass('o_main_table')]"`. Keep `o_main_table` alongside `o_ignore_layout_styling`.
-- **RTL percentages (`10%` rendering as `%10`):** In `dir="rtl"` tables rendered by `wkhtmltopdf`, add `direction: ltr; unicode-bidi: embed;` on numeric/percentage `<td>` cells so `10%` renders as `10%` rather than `%10`.
+- **RTL percentages (`10%` rendering as `%10`):** In `dir="rtl"` tables rendered by `wkhtmltopdf`, add `/*rtl:ignore*/ direction: ltr; unicode-bidi: embed;` and `dir="ltr"` on numeric/percentage `<td>` cells so `10%` renders as `10%` rather than `%10`.
 - **Translated `<strong>` inside `<td>` in `i18n/ar.po`:** Odoo's `xml_translate` keeps inline wrapper tags around text inside `<td>` (e.g. `msgid "<strong class=\"me-2\">Subtotal</strong>"`), whereas plain text directly inside `<th>` extracts cleanly without tags (`msgid "Net Total"`).
 
 ## Verification
