@@ -5,7 +5,7 @@
 | Category      | misc                                       |
 | Odoo Versions | 15, 16, 17, 18, 19                         |
 | Severity      | 🔴 Critical                                |
-| Last Verified | 2026-12-21                                 |
+| Last Verified | 2026-12-28                                 |
 | Author        | ENG/Gamal Mansour                          |
 
 **Tags:** `gemini`, `max-tokens`, `truncation`, `thinking-tokens`, `agent-loop`, `deduplication`, `stt`, `flywheel`
@@ -33,9 +33,13 @@
 
 ## Solution ✅
 
-1. **Output Headroom + 1-Shot `MAX_TOKENS` Rescue (`provider.py` + `turn_guards.py`):**
+1. **Per-Model Output Headroom, Task-Aware `AUTO` Thinking, `MINIMAL -> LOW` Clamp & Gemini 4 Readiness (`provider.py` + `turn_guards.py`):**
+   - Build `generationConfig` **per candidate model** (never once before iterating fallbacks): in `SV_GEMINI_THINKING_LEVEL=AUTO` mode, route `gemini-3.5-flash-lite` simple reads & Eco Mode to `MINIMAL` (eliminating ~46% wasted thinking tokens), standard writes/approvals on `gemini-3.8-flash` / `gemini-4-hydrogen` to `LOW`, and escalated attachments/post-error retries (`complex_turn=True`) to `MEDIUM`.
+   - Always clamp `MINIMAL -> LOW` on models that reject `THINKING_LEVEL_MINIMAL` (`gemini-3.8*`, `gemini-4*`), in both primary calls and `MAX_TOKENS` retries.
+   - For `gemini-4*` (`gemini-4-hydrogen`), omit custom `temperature` (ignored/deprecated), skip explicit `cachedContents` (implicit caching only with 95% discount at `$0.075/1M` and 4,096-token floor), apply `skip_thought_signature_validator` on cross-model turns/fallbacks (same as `gemini-3*`), and guarantee `maxOutputTokens >= 4096` even when `thinkingLevel` is unset.
+   - Remove deprecated `gemini-2.5-flash-lite` (Vertex AI `HTTP 404`) from Eco Mode fallback chains.
    - Grant `maxOutputTokens >= 4096` whenever `thinkingLevel` is `LOW` / `MEDIUM` / `HIGH` (`2048` for `MINIMAL`).
-   - Persist `finish_reason` on `LLMResponse`; if `not tool_calls` and `looks_truncated_reply(text, finish_reason)` is `True`, execute **at most 1 retry** on the same model with doubled `maxOutputTokens` and `thinkingLevel="MINIMAL"` (only on Gemini 3.x models).
+   - Persist `finish_reason` on `LLMResponse`; if `not tool_calls` and `looks_truncated_reply(text, finish_reason)` is `True`, execute **at most 1 retry** on the same model with doubled `maxOutputTokens` and `thinkingLevel="MINIMAL"` (clamped to `"LOW"` on `gemini-3.8*` / `gemini-4*`).
 2. **Malformed Technical-Fragment Guard (`turn_guards.py` + `agent_loop.py`):**
    - Reject short zero-tool replies starting with orphan code delimiters (`']`, `"}`, `])`) or exposing raw Odoo model slugs (`product.product`, `stock.quant`) alongside internal verbs (`inspect `, `via `), and retry once with `escalate_smart=True`.
 3. **In-Turn Read-Tool Deduplication (`agent_loop.py`):**
@@ -47,7 +51,9 @@
 
 ## ⚠️ Pitfalls
 
-- **Never retry `MAX_TOKENS` in an unbounded loop:** Cap truncation rescue strictly at 1 retry per candidate model, and only pass `thinkingConfig` to Gemini 3.x models to avoid HTTP 400 on fallback models.
+- **Never build one shared `generationConfig` across mixed Gemini 3.5 / 3.8 / 4 candidates:** Sending `THINKING_LEVEL_MINIMAL` to `gemini-3.8-flash` returns `HTTP 400 INVALID_ARGUMENT`, while sending global `LOW` to `gemini-3.5-flash-lite` burns ~46% of billed output on thinking tokens. Always resolve `thinkingConfig` and `temperature` per candidate model.
+- **Never attempt explicit `cachedContents` creation on `gemini-4*`:** Gemini 4 Hydrogen supports implicit caching only (95% discount); attempting `cachedContents` fails and can trip a shared cache manager's cooldown, knocking out explicit caching for Gemini 3.x models too.
+- **Never retry `MAX_TOKENS` in an unbounded loop:** Cap truncation rescue strictly at 1 retry per candidate model, and only pass `thinkingConfig` to Gemini 3.x/4.x models to avoid HTTP 400 on legacy fallbacks.
 - **Never cache failed read-tool calls (`ok=False`):** Only store `seen_read_calls[key]` after `raw_out.get("ok")` is `True`, so legitimate self-correction retries still execute.
 - **Never intercept real Odoo cancel requests in the conversational cancel guard:** Require zero digits and zero ERP record nouns (`invoice`, `order`, `أمر`, `فاتورة`, `طلب`, `إجازة`) so `"الغي أمر البيع S00123"` still routes to `workflow_button`.
 
