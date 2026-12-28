@@ -5,7 +5,7 @@
 | Category      | backend |
 | Odoo Versions | 15, 16, 17, 18, 19 |
 | Severity      | 🔴 Critical |
-| Last Verified | 2026-12-15 |
+| Last Verified | 2026-12-28 |
 | Author        | ENG/Gamal Mansour |
 
 **Tags:** `json-rpc`, `res.lang`, `i18n`, `multi-currency`, `amount_total_signed`, `amount_residual_signed`, `fields_get`
@@ -34,8 +34,9 @@ Additionally, two subtle multilingual/multi-currency bugs occur on international
 1. **Auto-fallback & cache uninstalled `res.lang` codes in `OdooClient.execute_kw`:**
    - Maintain an in-memory `_invalid_langs: set[str]` cache per client/tenant.
    - If `execute_kw` / `execute_service_kw` receives `OdooRPCError` containing `"invalid language code"`, add `req_lang` to `_invalid_langs`, pop `"lang"` from `context` (letting Odoo fall back cleanly to the authenticated user's installed DB language), and retry ONCE transparently.
-2. **Always aggregate `amount_total_signed` / `amount_residual_signed` on multi-currency `account.move` summaries:**
+2. **Always aggregate AND filter `amount_total_signed` / `amount_untaxed_signed` / `amount_residual_signed` on multi-currency `account.move` summaries & queries:**
    - Use `abs(float(sum_val or 0.0))` for vendor bills (`in_invoice`) and `use_abs=True` when formatting top-vendor/partner breakdowns.
+   - Normalize domain threshold filters (`>`, `>=`, `<`, `<=`) from `amount_total` / `amount_untaxed` / `amount_residual` to `*_signed` whenever no explicit `currency_id` or foreign-currency request is present; for `in_invoice` / `out_refund`, flip the operator and negate the threshold (`["amount_total", ">", 100000]` → `["amount_total_signed", "<", -100000]`) so foreign-currency vendor bills (e.g., 30,000 USD = 112,500 SAR) are not silently dropped!
 3. **Guard confirmation-card field labels & summaries against script leakage:**
    - In `get_field_label(field_name, lang, odoo_meta_label)`, ignore Arabic `odoo_meta_label` when `lang != "ar"` and fall back to the localized catalog (`FIELD_LABELS[loc]` / `FIELD_LABELS["en"]`).
    - Discard any LLM-generated Arabic `summary_ar` when `lang != "ar"` and fall back to the deterministic localized summary template.
@@ -43,7 +44,7 @@ Additionally, two subtle multilingual/multi-currency bugs occur on international
 ## ⚠️ Pitfalls
 
 - Do NOT hardcode `lang="en_US"` on fallback if the target Odoo DB might only have French/Spanish installed — popping `"lang"` from `context` lets Odoo safely apply the user's own valid DB language.
-- Remember `in_invoice` `amount_total_signed` and `amount_residual_signed` are negative in Odoo; forgetting `abs()` will invert AP/vendor-bill totals and sort order.
+- Remember `in_invoice` and `out_refund` `amount_total_signed` / `amount_untaxed_signed` / `amount_residual_signed` are negative in Odoo; forgetting `abs()` in totals OR forgetting to flip comparison operators (`>` → `< -N`, `>=` → `<= -N`) in domain filters will invert or miss AP/vendor bills in foreign currencies.
 - Never apply European dot-thousands normalization (`4.587.233,37 -> 4,587,233.37`) blindly to `de`/`es`/`fr`/`it` replies — scope it strictly to `lang in ("ar", "en")`.
 
 ## Verification
