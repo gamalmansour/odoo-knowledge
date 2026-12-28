@@ -437,6 +437,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 | 82 | [xml-load-order-manifest.md](views/xml-load-order-manifest.md) | 🔴 Critical | All | `manifest`, `xml`, `load order`, `parent menu`, `external id` | Manifest XML File Load Order Issues (External ID not found) |
 | 83 | [xml_syntax_error_javascript_ampersand.md](views/xml_syntax_error_javascript_ampersand.md) | 🔴 Critical | All | `qweb`, `xml`, `javascript`, `syntax error` | XML Syntax Error due to JavaScript && in QWeb |
 | 84 | [xpath-string-attribute-not-a-valid-inheritance-selector.md](views/xpath-string-attribute-not-a-valid-inheritance-selector.md) | 🟡 Medium | 16, 17, 18, 19 | `views`, `xpath`, `inheritance`, `string`, `selector` | `View inheritance may not use attribute 'string' as a selector` — xpath on `group[@string=...]` Aborts the Whole Module |
+| 85 | [qweb-report-table-bubble-layout-o-ignore-layout-styling-odoo18.md](views/qweb-report-table-bubble-layout-o-ignore-layout-styling-odoo18.md) | 🟡 Medium | 18, 19 | `qweb`, `report`, `pdf`, `o_ignore_layout_styling`, `external_layout_bubble`, `borders` | Custom QWeb Report Table Borders Overridden by Odoo 18 `external_layout_bubble` (`o_ignore_layout_styling`) |
 
 ### Frontend, OWL & POS UI
 
@@ -769,7 +770,7 @@ odoo-knowledge/
 ├── setup/                  ← 48 entries
 ├── database/               ← 7 entries
 ├── orm/                    ← 215 entries
-├── views/                  ← 84 entries
+├── views/                  ← 85 entries
 ├── frontend/               ← 13 entries
 ├── backend/                ← 37 entries
 ├── security/               ← 49 entries
@@ -782,7 +783,7 @@ odoo-knowledge/
 └── cross_platform/         ← 20 entries
 ```
 
-- **Total Indexed Entries:** 594 (574 Odoo ERP + 20 Cross-Platform R&D)
+- **Total Indexed Entries:** 595 (575 Odoo ERP + 20 Cross-Platform R&D)
 - **Last Synchronized:** 2026-12-27
 - **Lead Author & Maintainer:** ENG/Gamal Mansour
 - **Contributors:** ENG/Gamal Mansour, ENG/Mohamed Saber, ENG/Mohamed Hamdy
