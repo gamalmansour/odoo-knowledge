@@ -39,7 +39,7 @@ In Odoo 20.0 (`odoo/addons/base/models/ir_attachment.py` and `odoo/orm/fields_bi
 ## Solution ✅
 
 1. **Always run a two-stage metadata-first query** (`fields=['id', 'name', 'mimetype', 'file_size', 'checksum', 'create_date']`) with `('res_field', '=', False)` to avoid downloading avatar thumbnails or oversized files before checking `file_size`.
-2. **Isolate the v15–v19 (`datas`) vs v20+ (`raw`) field and decoder inside a version adapter** with automatic cross-field fallback:
+2. **Isolate the v15–v19 (`datas`) vs v20+ (`raw`) field and decoder inside a version adapter** with automatic cross-field fallback for BOTH `read` and `create` (in Odoo 20 `Binary.convert_to_cache` lines 90–106 accepts a base64 ASCII `str` directly in `raw` over JSON-RPC/JSON-2, as well as `{"filename": ..., "content": "<b64>"}`):
 
 ```python
 import base64
