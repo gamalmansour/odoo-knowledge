@@ -28,7 +28,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 
 ## 📂 Repository Architecture & Categories
 
-### Part I — Odoo ERP Core & Enterprise Architecture (577 Entries)
+### Part I — Odoo ERP Core & Enterprise Architecture (578 Entries)
 
 | Category | Folder | Entries | Scope |
 |---|---|---:|---|
@@ -40,7 +40,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 | **[Backend, Controllers, APIs & Testing](#backend-controllers-apis-testing)** | `backend/` | **38** | HTTP/JSON-RPC controllers, REST auth, `TransactionCase`/`HttpCase` testing, server actions, and hardware bridges |
 | **[Security, ACLs & Multi-Company](#security-acls-multi-company)** | `security/` | **49** | Access rights (`ir.model.access.csv` / `ir.access.csv`), record rules (`ir.rule`), groups, and multi-company isolation |
 | **[Performance & Query Optimization](#performance-query-optimization)** | `performance/` | **8** | SQL profiling, N+1 prevention, batch engines, PostgreSQL window functions, and caching |
-| **[Upgrades & Version Migrations](#upgrades-version-migrations)** | `upgrade/` | **36** | Version migrations (Odoo 15 → 20), breaking API changes, and code replacement cookbooks |
+| **[Upgrades & Version Migrations](#upgrades-version-migrations)** | `upgrade/` | **37** | Version migrations (Odoo 15 → 20), breaking API changes, and code replacement cookbooks |
 | **[Data Migration & ETL Imports](#data-migration-etl-imports)** | `data_migration/` | **6** | Complex Excel/CSV imports, header auto-mapping, relational resolution, and barcode/product ETL |
 | **[Deployment & Production DevOps](#deployment-production-devops)** | `deployment/` | **4** | Ubuntu production provisioning, Nginx, Systemd, SSL, and zero-downtime upgrade safety |
 | **[Enterprise Best Practices & Compliance](#enterprise-best-practices-compliance)** | `Best Practices/` | **29** | ERP architecture, Saudi (ZATCA, Etimad, GTPL, SBC, Wafi, Nitaqat) & Egyptian compliance, and audit protocols |
@@ -578,7 +578,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 
 ### Upgrades & Version Migrations
 
-> **Folder:** `upgrade/` · **Entries:** 36 · Version migrations (Odoo 15 → 20), breaking API changes, and code replacement cookbooks
+> **Folder:** `upgrade/` · **Entries:** 37 · Version migrations (Odoo 15 → 20), breaking API changes, and code replacement cookbooks
 
 | # | File | Severity | Versions | Tags | Summary |
 |---:|---|---|---|---|---|
@@ -614,10 +614,11 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 | 30 | [odoo19_stock_valuation.md](upgrade/odoo19_stock_valuation.md) | 🟡 Medium | 19 | `odoo19`, `stock`, `valuation` | Odoo 19 Upgrade: stock.valuation.layer to product.value |
 | 31 | [odoo19_xml_field_changes.md](upgrade/odoo19_xml_field_changes.md) | 🟡 Medium | 19 | `Odoo 19`, `Security`, `res.groups`, `ir.actions.server`, `category_id` | Odoo 19 Upgrade: res.groups and ir.actions.server xml field changes |
 | 32 | [odoo20-api-breaking-changes.md](upgrade/odoo20-api-breaking-changes.md) | 🔴 Critical | `20.0` | `odoo20`, `api`, `breaking`, `changes` | Odoo 20.0 API & Security Breaking Changes (Verified Live) |
-| 33 | [openeducat-enterprise-to-community-and-owl-statinfo-many2one.md](upgrade/openeducat-enterprise-to-community-and-owl-statinfo-many2one.md) | 🔴 Critical | 16, 17, 18, 19 | `openeducat_core_enterprise`, `openeducat_core`, `op.category`, `op.course.category`, `statinfo` | Migrating Custom Modules off `openeducat_core_enterprise` (`op.course.category`) & Fixing OWL `statinfo` on `Many2one` |
-| 34 | [qweb-report-invoice-reconciled-payments-odoo18.md](upgrade/qweb-report-invoice-reconciled-payments-odoo18.md) | 🔴 Critical | 17, 18, 19 | `upgrade`, `migration`, `account.move`, `qweb`, `report` | account.move _get_reconciled_info_JSON_values Migration to Odoo 18 |
-| 35 | [replace-legacy-pdfrw-with-odoo-tools-pdf-pypdf2.md](upgrade/replace-legacy-pdfrw-with-odoo-tools-pdf-pypdf2.md) | 🔴 Critical | 16, 17, 18, 19 | `pdfrw`, `PyPDF2`, `pypdf`, `odoo.tools.pdf`, `AcroForm` | Replace Legacy `pdfrw` AcroForm Filling with Native `odoo.tools.pdf` (`PyPDF2` / `pypdf`) |
-| 36 | [sale-order-line-tax-id-renamed-tax-ids-odoo19.md](upgrade/sale-order-line-tax-id-renamed-tax-ids-odoo19.md) | 🟡 Medium | 19 | `upgrade`, `sale.order.line`, `tax_id`, `tax_ids`, `breaking-change` | `sale.order.line.tax_id` Renamed to `tax_ids` in Odoo 19 |
+| 33 | [odoo20-ir-attachment-raw-dict-binary-read-and-bin-size-removal.md](upgrade/odoo20-ir-attachment-raw-dict-binary-read-and-bin-size-removal.md) | 🔴 Critical | 15, 16, 17, 18, 19, 20 | `odoo20`, `ir.attachment`, `raw`, `datas`, `bin_size` | Odoo 20 `ir.attachment` Replaces `datas` with `raw` Dict `{content, size, filename}` and Removes `bin_size` |
+| 34 | [openeducat-enterprise-to-community-and-owl-statinfo-many2one.md](upgrade/openeducat-enterprise-to-community-and-owl-statinfo-many2one.md) | 🔴 Critical | 16, 17, 18, 19 | `openeducat_core_enterprise`, `openeducat_core`, `op.category`, `op.course.category`, `statinfo` | Migrating Custom Modules off `openeducat_core_enterprise` (`op.course.category`) & Fixing OWL `statinfo` on `Many2one` |
+| 35 | [qweb-report-invoice-reconciled-payments-odoo18.md](upgrade/qweb-report-invoice-reconciled-payments-odoo18.md) | 🔴 Critical | 17, 18, 19 | `upgrade`, `migration`, `account.move`, `qweb`, `report` | account.move _get_reconciled_info_JSON_values Migration to Odoo 18 |
+| 36 | [replace-legacy-pdfrw-with-odoo-tools-pdf-pypdf2.md](upgrade/replace-legacy-pdfrw-with-odoo-tools-pdf-pypdf2.md) | 🔴 Critical | 16, 17, 18, 19 | `pdfrw`, `PyPDF2`, `pypdf`, `odoo.tools.pdf`, `AcroForm` | Replace Legacy `pdfrw` AcroForm Filling with Native `odoo.tools.pdf` (`PyPDF2` / `pypdf`) |
+| 37 | [sale-order-line-tax-id-renamed-tax-ids-odoo19.md](upgrade/sale-order-line-tax-id-renamed-tax-ids-odoo19.md) | 🟡 Medium | 19 | `upgrade`, `sale.order.line`, `tax_id`, `tax_ids`, `breaking-change` | `sale.order.line.tax_id` Renamed to `tax_ids` in Odoo 19 |
 
 ### Data Migration & ETL Imports
 
@@ -777,7 +778,7 @@ odoo-knowledge/
 ├── backend/                ← 38 entries
 ├── security/               ← 49 entries
 ├── performance/            ← 8 entries
-├── upgrade/                ← 36 entries
+├── upgrade/                ← 37 entries
 ├── data_migration/         ← 6 entries
 ├── deployment/             ← 4 entries
 ├── Best Practices/         ← 29 entries
@@ -785,7 +786,7 @@ odoo-knowledge/
 └── cross_platform/         ← 20 entries
 ```
 
-- **Total Indexed Entries:** 597 (577 Odoo ERP + 20 Cross-Platform R&D)
+- **Total Indexed Entries:** 598 (578 Odoo ERP + 20 Cross-Platform R&D)
 - **Last Synchronized:** 2026-12-29
 - **Lead Author & Maintainer:** ENG/Gamal Mansour
 - **Contributors:** ENG/Gamal Mansour, ENG/Mohamed Saber, ENG/Mohamed Hamdy
