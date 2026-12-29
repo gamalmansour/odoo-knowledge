@@ -28,14 +28,14 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 
 ## 📂 Repository Architecture & Categories
 
-### Part I — Odoo ERP Core & Enterprise Architecture (576 Entries)
+### Part I — Odoo ERP Core & Enterprise Architecture (577 Entries)
 
 | Category | Folder | Entries | Scope |
 |---|---|---:|---|
 | **[Setup & Environment](#setup-environment)** | `setup/` | **48** | Installation, environment configuration, OS dependencies, multi-instance setups, and pre-sales seeding |
 | **[Database & PostgreSQL](#database-postgresql)** | `database/` | **7** | PostgreSQL administration, ownership (`datdba`), schema privileges, safe truncation, and DB lifecycle |
 | **[ORM, Models & Business Logic](#orm-models-business-logic)** | `orm/` | **215** | Models, fields, `@api.depends`, `@api.constrains`, CRUD overrides, and accounting/stock/HR domain logic |
-| **[Views, QWeb Reports & Actions](#views-qweb-reports-actions)** | `views/` | **85** | XML views (Form, List, Kanban, Search, Gantt), QWeb PDF layouts, window actions, and XPath |
+| **[Views, QWeb Reports & Actions](#views-qweb-reports-actions)** | `views/` | **86** | XML views (Form, List, Kanban, Search, Gantt), QWeb PDF layouts, window actions, and XPath |
 | **[Frontend, OWL & POS UI](#frontend-owl-pos-ui)** | `frontend/` | **13** | OWL 2/3 components, JavaScript widgets, POS screens, Portal JS, and WebGL/Canvas client actions |
 | **[Backend, Controllers, APIs & Testing](#backend-controllers-apis-testing)** | `backend/` | **38** | HTTP/JSON-RPC controllers, REST auth, `TransactionCase`/`HttpCase` testing, server actions, and hardware bridges |
 | **[Security, ACLs & Multi-Company](#security-acls-multi-company)** | `security/` | **49** | Access rights (`ir.model.access.csv` / `ir.access.csv`), record rules (`ir.rule`), groups, and multi-company isolation |
@@ -349,7 +349,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 
 ### Views, QWeb Reports & Actions
 
-> **Folder:** `views/` · **Entries:** 85 · XML views (Form, List, Kanban, Search, Gantt), QWeb PDF layouts, window actions, and XPath
+> **Folder:** `views/` · **Entries:** 86 · XML views (Form, List, Kanban, Search, Gantt), QWeb PDF layouts, window actions, and XPath
 
 | # | File | Severity | Versions | Tags | Summary |
 |---:|---|---|---|---|---|
@@ -420,24 +420,25 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 | 65 | [res-config-settings-app-class-owl-error.md](views/res-config-settings-app-class-owl-error.md) | 🔴 Critical | 18 | `res.config.settings`, `owl`, `settings-app`, `invalid-props`, `compiler` | Invalid Props for Component SettingsApp: Unknown Key 'class' in Odoo 18 |
 | 66 | [res-config-settings-orphan-fields-leak.md](views/res-config-settings-orphan-fields-leak.md) | 🟡 Medium | 17, 18 | `res.config.settings`, `views`, `owl`, `xpath`, `settings` | Settings Section Visible in All Modules Due to Direct XPath Form Injection in Odoo 17/18 |
 | 67 | [res-users-simple-form-vs-full-form-inheritance.md](views/res-users-simple-form-vs-full-form-inheritance.md) | 🟡 Medium | 16, 17, 18, 19, All | `res.users`, `views`, `inheritance`, `view_users_form`, `view_users_simple_form` | Res.Users View Inheritance: view_users_simple_form vs view_users_form |
-| 68 | [same-module-xmlid-collision-silently-overwrites-views-and-sequences.md](views/same-module-xmlid-collision-silently-overwrites-views-and-sequences.md) | 🔴 Critical | All | `views`, `xmlid`, `collision`, `ir.sequence`, `ir.ui.view` | Same-Module XML ID Collision Silently Overwrites Records Based on Manifest Load Order |
-| 69 | [scope-many2one-to-cross-model-set-with-computed-m2m-domain.md](views/scope-many2one-to-cross-model-set-with-computed-m2m-domain.md) | 🟢 Low | 17 | `#views`, `#domain`, `#many2one`, `#many2many`, `#compute` | Scoping a Many2one to a Cross-Model Set via a Computed Many2many + Fallback Domain |
-| 70 | [scss-import-compilation-error.md](views/scss-import-compilation-error.md) | 🔴 Critical | All | `css`, `scss`, `import`, `assets`, `compilation` | CSS `@import` Breaks Odoo SCSS Asset Compilation |
-| 71 | [search-filter-selection-value-spelling-mismatch.md](views/search-filter-selection-value-spelling-mismatch.md) | 🟡 Medium | All | `views`, `search-view`, `filter`, `selection`, `spelling-mismatch` | Search Filter Hardcoding Selection Value Spelling Variant Silently Yields Empty Results |
-| 72 | [section_and_note_one2many_empty_row_bug.md](views/section_and_note_one2many_empty_row_bug.md) | 🔴 Critical | 16, 17, 18, 19 | `views`, `one2many`, `section_and_note_one2many`, `ui`, `tree` | section_and_note_one2many Widget Deletes Empty Row / Missing Name Field |
-| 73 | [separate-invoice-line-description-odoo18.md](views/separate-invoice-line-description-odoo18.md) | 🟡 Medium | 18, 19 | `views`, `invoice`, `widget`, `one2many`, `product_label_section_and_note_field` | Reverting Merged Invoice Line Description Widget in Odoo 18 |
-| 74 | [stock-report-picking-external-layout-nested-article-pitfall.md](views/stock-report-picking-external-layout-nested-article-pitfall.md) | 🟡 Medium | 17, 18, 19 | `views`, `qweb`, `report`, `stock.picking`, `report_picking` | Adding Company External Layout (`web.external_layout`) to `stock.report_picking` Without Nested `.article` PDF Duplication |
-| 75 | [time-off-dashboard-leave-balance-in-minutes.md](views/time-off-dashboard-leave-balance-in-minutes.md) | 🟡 Medium | 17, 18, 19 | `hr_holidays`, `time_off`, `dashboard`, `minutes`, `hours` | Time Off Dashboard: Display Hour-based Leave Balances in Minutes Without Altering Leave Type Records |
-| 76 | [translated_many2one_search.md](views/translated_many2one_search.md) | 🟡 Medium | All | `translated`, `many2one`, `search` | Translated Many2one Field Search in Odoo |
-| 77 | [tree-view-column-invisible-odoo17-18.md](views/tree-view-column-invisible-odoo17-18.md) | 🟡 Medium | 17, 18, 19 | `views`, `tree`, `list`, `invisible`, `column_invisible` | Migrating invisible to column_invisible in Tree/List Views (Odoo 17 & 18) |
-| 78 | [unknown-field-in-domain-missing-manifest-dependency.md](views/unknown-field-in-domain-missing-manifest-dependency.md) | 🔴 Critical | 16, 17, 18, 19 | `domain`, `_unknown`, `depends`, `manifest`, `ParseError` | Unknown field "_unknown.field" in domain of python field (Missing Manifest Dependency) |
-| 79 | [vendor-write-override-mirrors-restricted-model-blocks-user-saves.md](views/vendor-write-override-mirrors-restricted-model-blocks-user-saves.md) | 🔴 Critical | All | `security`, `AccessError`, `res.users`, `ir.ui.menu`, `third-party` | Vendor `write()` Override That Mirrors Onto an Admin-Only Model Blocks Every User Save |
-| 80 | [widget-vs-field-tag-odoo17.md](views/widget-vs-field-tag-odoo17.md) | 🔴 Critical | 16, 17, 18, 19 | `views`, `kanban`, `widget`, `field`, `priority` | Field Widgets Declaration in Kanban Views (KeyNotFoundError: Cannot find priority in this registry) |
-| 81 | [wkhtmltopdf-company-font-missing-text-numbers.md](views/wkhtmltopdf-company-font-missing-text-numbers.md) | 🔴 Critical | 15, 16, 17, 18 | `wkhtmltopdf`, `pdf`, `fonts`, `tajawal`, `roboto` | wkhtmltopdf Renders Blank Numbers and Disconnected Arabic Letters When Custom Company Fonts Missing on OS |
-| 82 | [wkhtmltopdf-report-overlapping-header-columns.md](views/wkhtmltopdf-report-overlapping-header-columns.md) | 🟡 Medium | 17, 18, 19 | `wkhtmltopdf`, `qweb`, `report`, `bootstrap`, `overlap` | Overlapping Header Columns in Wkhtmltopdf QWeb Reports |
-| 83 | [xml-load-order-manifest.md](views/xml-load-order-manifest.md) | 🔴 Critical | All | `manifest`, `xml`, `load order`, `parent menu`, `external id` | Manifest XML File Load Order Issues (External ID not found) |
-| 84 | [xml_syntax_error_javascript_ampersand.md](views/xml_syntax_error_javascript_ampersand.md) | 🔴 Critical | All | `qweb`, `xml`, `javascript`, `syntax error` | XML Syntax Error due to JavaScript && in QWeb |
-| 85 | [xpath-string-attribute-not-a-valid-inheritance-selector.md](views/xpath-string-attribute-not-a-valid-inheritance-selector.md) | 🟡 Medium | 16, 17, 18, 19 | `views`, `xpath`, `inheritance`, `string`, `selector` | `View inheritance may not use attribute 'string' as a selector` — xpath on `group[@string=...]` Aborts the Whole Module |
+| 68 | [safely-retire-menuitem-and-act-window-on-upgrade.md](views/safely-retire-menuitem-and-act-window-on-upgrade.md) | 🟡 Medium | 16, 17, 18, 19 | `ir.ui.menu`, `ir.actions.act_window`, `menuitem`, `upgrade`, `noupdate` | Safely Retiring a Custom Menuitem & Window Action Across Live Production Upgrades |
+| 69 | [same-module-xmlid-collision-silently-overwrites-views-and-sequences.md](views/same-module-xmlid-collision-silently-overwrites-views-and-sequences.md) | 🔴 Critical | All | `views`, `xmlid`, `collision`, `ir.sequence`, `ir.ui.view` | Same-Module XML ID Collision Silently Overwrites Records Based on Manifest Load Order |
+| 70 | [scope-many2one-to-cross-model-set-with-computed-m2m-domain.md](views/scope-many2one-to-cross-model-set-with-computed-m2m-domain.md) | 🟢 Low | 17 | `#views`, `#domain`, `#many2one`, `#many2many`, `#compute` | Scoping a Many2one to a Cross-Model Set via a Computed Many2many + Fallback Domain |
+| 71 | [scss-import-compilation-error.md](views/scss-import-compilation-error.md) | 🔴 Critical | All | `css`, `scss`, `import`, `assets`, `compilation` | CSS `@import` Breaks Odoo SCSS Asset Compilation |
+| 72 | [search-filter-selection-value-spelling-mismatch.md](views/search-filter-selection-value-spelling-mismatch.md) | 🟡 Medium | All | `views`, `search-view`, `filter`, `selection`, `spelling-mismatch` | Search Filter Hardcoding Selection Value Spelling Variant Silently Yields Empty Results |
+| 73 | [section_and_note_one2many_empty_row_bug.md](views/section_and_note_one2many_empty_row_bug.md) | 🔴 Critical | 16, 17, 18, 19 | `views`, `one2many`, `section_and_note_one2many`, `ui`, `tree` | section_and_note_one2many Widget Deletes Empty Row / Missing Name Field |
+| 74 | [separate-invoice-line-description-odoo18.md](views/separate-invoice-line-description-odoo18.md) | 🟡 Medium | 18, 19 | `views`, `invoice`, `widget`, `one2many`, `product_label_section_and_note_field` | Reverting Merged Invoice Line Description Widget in Odoo 18 |
+| 75 | [stock-report-picking-external-layout-nested-article-pitfall.md](views/stock-report-picking-external-layout-nested-article-pitfall.md) | 🟡 Medium | 17, 18, 19 | `views`, `qweb`, `report`, `stock.picking`, `report_picking` | Adding Company External Layout (`web.external_layout`) to `stock.report_picking` Without Nested `.article` PDF Duplication |
+| 76 | [time-off-dashboard-leave-balance-in-minutes.md](views/time-off-dashboard-leave-balance-in-minutes.md) | 🟡 Medium | 17, 18, 19 | `hr_holidays`, `time_off`, `dashboard`, `minutes`, `hours` | Time Off Dashboard: Display Hour-based Leave Balances in Minutes Without Altering Leave Type Records |
+| 77 | [translated_many2one_search.md](views/translated_many2one_search.md) | 🟡 Medium | All | `translated`, `many2one`, `search` | Translated Many2one Field Search in Odoo |
+| 78 | [tree-view-column-invisible-odoo17-18.md](views/tree-view-column-invisible-odoo17-18.md) | 🟡 Medium | 17, 18, 19 | `views`, `tree`, `list`, `invisible`, `column_invisible` | Migrating invisible to column_invisible in Tree/List Views (Odoo 17 & 18) |
+| 79 | [unknown-field-in-domain-missing-manifest-dependency.md](views/unknown-field-in-domain-missing-manifest-dependency.md) | 🔴 Critical | 16, 17, 18, 19 | `domain`, `_unknown`, `depends`, `manifest`, `ParseError` | Unknown field "_unknown.field" in domain of python field (Missing Manifest Dependency) |
+| 80 | [vendor-write-override-mirrors-restricted-model-blocks-user-saves.md](views/vendor-write-override-mirrors-restricted-model-blocks-user-saves.md) | 🔴 Critical | All | `security`, `AccessError`, `res.users`, `ir.ui.menu`, `third-party` | Vendor `write()` Override That Mirrors Onto an Admin-Only Model Blocks Every User Save |
+| 81 | [widget-vs-field-tag-odoo17.md](views/widget-vs-field-tag-odoo17.md) | 🔴 Critical | 16, 17, 18, 19 | `views`, `kanban`, `widget`, `field`, `priority` | Field Widgets Declaration in Kanban Views (KeyNotFoundError: Cannot find priority in this registry) |
+| 82 | [wkhtmltopdf-company-font-missing-text-numbers.md](views/wkhtmltopdf-company-font-missing-text-numbers.md) | 🔴 Critical | 15, 16, 17, 18 | `wkhtmltopdf`, `pdf`, `fonts`, `tajawal`, `roboto` | wkhtmltopdf Renders Blank Numbers and Disconnected Arabic Letters When Custom Company Fonts Missing on OS |
+| 83 | [wkhtmltopdf-report-overlapping-header-columns.md](views/wkhtmltopdf-report-overlapping-header-columns.md) | 🟡 Medium | 17, 18, 19 | `wkhtmltopdf`, `qweb`, `report`, `bootstrap`, `overlap` | Overlapping Header Columns in Wkhtmltopdf QWeb Reports |
+| 84 | [xml-load-order-manifest.md](views/xml-load-order-manifest.md) | 🔴 Critical | All | `manifest`, `xml`, `load order`, `parent menu`, `external id` | Manifest XML File Load Order Issues (External ID not found) |
+| 85 | [xml_syntax_error_javascript_ampersand.md](views/xml_syntax_error_javascript_ampersand.md) | 🔴 Critical | All | `qweb`, `xml`, `javascript`, `syntax error` | XML Syntax Error due to JavaScript && in QWeb |
+| 86 | [xpath-string-attribute-not-a-valid-inheritance-selector.md](views/xpath-string-attribute-not-a-valid-inheritance-selector.md) | 🟡 Medium | 16, 17, 18, 19 | `views`, `xpath`, `inheritance`, `string`, `selector` | `View inheritance may not use attribute 'string' as a selector` — xpath on `group[@string=...]` Aborts the Whole Module |
 
 ### Frontend, OWL & POS UI
 
@@ -771,7 +772,7 @@ odoo-knowledge/
 ├── setup/                  ← 48 entries
 ├── database/               ← 7 entries
 ├── orm/                    ← 215 entries
-├── views/                  ← 85 entries
+├── views/                  ← 86 entries
 ├── frontend/               ← 13 entries
 ├── backend/                ← 38 entries
 ├── security/               ← 49 entries
@@ -784,8 +785,8 @@ odoo-knowledge/
 └── cross_platform/         ← 20 entries
 ```
 
-- **Total Indexed Entries:** 596 (576 Odoo ERP + 20 Cross-Platform R&D)
-- **Last Synchronized:** 2026-12-28
+- **Total Indexed Entries:** 597 (577 Odoo ERP + 20 Cross-Platform R&D)
+- **Last Synchronized:** 2026-12-29
 - **Lead Author & Maintainer:** ENG/Gamal Mansour
 - **Contributors:** ENG/Gamal Mansour, ENG/Mohamed Saber, ENG/Mohamed Hamdy
 
