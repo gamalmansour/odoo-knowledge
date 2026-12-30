@@ -48,16 +48,20 @@ Implement a 3-layer **Transparent Filter Architecture** (`domain_filter_verifier
 - **Arabic Scale Multipliers (`100 ألف` / `2 مليون`):** Always parse trailing `ألف`/`آلاف`/`k`/`مليون` multipliers on numeric regex extractions, otherwise `"فوق 100 ألف"` compares `100` against `100000`.
 - **Negation with Relative Pronouns (`ما عدا اللي فوق 100`):** Include optional relative pronouns (`اللي`, `التي`, `those`, `that`) between negation cues and comparator cues so negated phrases are never misclassified as positive thresholds.
 - **Meta WhatsApp 20-Char Reply Button Limit:** Keep all `flt:ok` / `flt:no` button labels `<= 20` characters across all 6 languages (`ar`, `en`, `es`, `fr`, `de`, `it`).
+- **`aggregate_odoo` `sum_field="count"` & Unique-Key `— 1` Trap:** When `aggregate_odoo` only counts records, it sets `sum_field="count"` and `total_sum=0.0`. Confirmation result formatters MUST exclude `sum_field.lower() == "count"` (otherwise they leak `• إجمالي count: 0.0`), and when all top groups have `count <= 1` on a count query, display clean sample names with a scope disclosure instead of noisy `— 1` suffixes.
+- **Arabic Chat on `en_US` Odoo Databases (`Sales Price` Leak):** Never prioritize raw `fields_get["string"]` before `get_field_label(fld, lang=loc, odoo_meta_label=...)`. On `en_US` databases, `fields_get` returns English labels (`Sales Price`), leaking English into Arabic cards & receipts; always route through `get_field_label(..., odoo_meta_label=...)` and keep core business fields (`list_price`, `standard_price`, `qty_available`, `amount_residual`, etc.) synchronized across all 6 locale JSON packs.
+- **Grouped Excel Subtotals (`=SUBTOTAL(9, ...)`) & Paginated Export:** When exporting filtered Odoo lists to `.xlsx` with `group_by`, NEVER use plain `=SUM(...)` for the Grand Total over rows containing inline group subtotals (it double-counts every record). Use `=SUBTOTAL(9, ...)` for both per-group subtotals and the Grand Total (natively ignores nested `SUBTOTAL` rows in Excel and LibreOffice), paginate `search_read` in 500-row chunks up to 5,000 rows, and embed the deterministic `🔎 الفلتر المُطبّق فعلياً` receipt inside both the workbook subtitle and chat reply.
+- **Skip Auto-TTS on Visual Filter Confirmation Cards (`flt:`):** Filter Confirmation Cards have `flt:ok:`/`flt:no:` buttons (no `plan_id`) and are meant for rapid visual scanning; exclude them from automatic TTS unless the user explicitly requested voice on that turn, avoiding ~6s of wasted TTS latency.
 
 ## Verification
 
 ```bash
 cd "odoo stander v2"
-PYTHONPATH=. python3 -m unittest tests.test_filter_confirmation_and_verifier tests.test_live_qa_round2_fixes tests.test_architecture_hygiene -v
+PYTHONPATH=. python3 -m unittest tests.test_filter_confirmation_and_verifier tests.test_report_exporter tests.test_i18n_multilang tests.test_architecture_hygiene -v
 ./scripts/release_gate.sh
 ```
 
 ## References
 
 - Related entry: `misc/llm-multi-turn-bulk-update-amnesia-and-formula-engine.md`
-- Secret Voice ERP v2 Task Log: `TSK-363`
+- Secret Voice ERP v2 Task Log: `TSK-363`, `TSK-364`
