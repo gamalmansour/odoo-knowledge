@@ -61,16 +61,17 @@ Implement five general, engine-wide capabilities (zero single-question regex pat
 - **Tool schema token budget:** Adding a new parameter like `formula_json` to a core tool increases the compact OpenAI tool schema size across every LLM turn and fine-tuning corpus row — keep parameter descriptions terse and verify corpus token caps (`<= 3800`).
 - **Odoo 18+ `type='product'` removal (`is_storable=True`):** On Odoo 18/19/20, `product.product` and `product.template` removed `type='product'` (and `detailed_type`), replacing it with `type='consu'` + `is_storable=True`. If an LLM filters `['type', '=', 'product']`, Odoo 18 returns `0` records, causing the LLM to drop the filter and loop 7–8× per turn skipping POS system items (Gift Card, Tips, Discount, Delivery) — burning ~60% of session tokens! Always normalize `['type', '=', 'product']` / `['detailed_type', '=', 'product']` → `['is_storable', '=', True]` on `odoo_major >= 18` inside the domain normalizer.
 - **Contradictory empty claims vs `total_count > 0`:** Guard replies so an LLM that queried an out-of-range cursor (`id > max_id`) cannot claim "no more matching records" when another query in the same turn returned `total_count > 0`. Also exclude generic department/role account names (`Accounting`, `Sales`, `Admin`, `المحاسبة`) from friendly caller greetings and collapse stray `\n`/`\xa0` in Odoo display names before rendering confirmation cards.
+- **Arabic 1st-Person/Plural Write Intents (`أعدل / أشيل / أحطه / نعمل`) & Deterministic `regex_move` Text Cleanup (`TSK-366`):** Arabic voice notes overwhelmingly express edits in 1st-person/plural form (`عايز أعدل`, `أشيل الكود`, `أحطه في الرفرنس`, `ممكن نعمل`) rather than 2nd-person imperatives (`عدل`, `حط`). Missing 1st-person forms from `WRITE_REQUEST_CUES` and `LAYER1_MUTATION_RE` causes write turns to stay on `flash-lite` AND get hijacked by read-only Filter Confirmation Cards! Always include 1st-person/plural forms in parity across both gates, deduplicate identical recently-confirmed filters in `last_query`, and use deterministic `formula_json={"op": "regex_move", "source_field": "name", "target_field": "default_code", "pattern": "^\\s*\\[([^\\]]+)\\]\\s*", "strip_from_source": true, "only_if_empty": true}` (with ReDoS check, non-empty stripped-source protection, and live `only_if_empty` execution guard in `batch_formulas.py`) for bulk text/code separation.
 
 ## Verification
 
 ```bash
 cd "odoo stander v2"
-PYTHONPATH=. python3 -m unittest tests.test_batch_update_and_memory_guard tests.test_batch_workflow tests.test_architecture_hygiene -v
+PYTHONPATH=. python3 -m unittest tests.test_batch_update_and_memory_guard tests.test_filter_confirmation_and_verifier tests.test_batch_workflow tests.test_architecture_hygiene -v
 ./scripts/release_gate.sh
 ```
 
 ## References
 
 - Related entry: `misc/safety-cage-duplicate-archive-and-analytical-ambiguity-guards.md`
-- Secret Voice ERP v2 Task Log: `TSK-360`
+- Secret Voice ERP v2 Task Log: `TSK-360`, `TSK-362`, `TSK-366`
