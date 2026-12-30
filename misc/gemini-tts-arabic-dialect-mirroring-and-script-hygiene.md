@@ -41,8 +41,10 @@ When sending Arabic ERP replies to expressive Gemini TTS (`gemini-2.5-flash-tts`
 2. **Match LLM First-Person Gender to Active Voice Timbre (`_build_assistant_persona_opening`):**
    - Never let a female voice (`Aoede`, `Sulafat`, `Kore`) say masculine Arabic self-references (`أنا آسف` / `جاهز`). Dynamically derive assistant grammatical gender from `resolve_voice_gender(effective_voice)` in both `prompt_builder.py` (female: `زميلة عمل خبيرة` / `أنا آسفة` / `جاهزة`; male: `زميل عمل خبير` / `أنا آسف` / `جاهز`) and `/voice <name>` preview clips (`slash_commands.py`).
    - Enforce **Answer-First** natural conversational phrasing in Arabic replies (direct decision/answer on line 1, concise scope note at the end, avoiding stiff MSA or inline English jargon like `(Quant)`).
-3. **Spoken Script Hygiene (`build_spoken_confirmation_script`, `_clean_spoken_line`, `_select_spoken_report_lines`):**
+3. **Spoken Script Hygiene (`tts_text.py` + `build_spoken_confirmation_script`):**
    - Strip lines starting with `🔎`, `📌`, `📎`, `💡`, metadata prefixes (`الفلتر المُطبّق`, `تاريخ التصدير`, `الأعمدة:`, `نطاق العرض`), inline English parentheticals `(Quant)` / `(ATHEER PHARMA LLC)` on Arabic TTS, empty symbol quotes (`«[»`), and raw brackets (`[]{}<>«»`).
+   - Convert ISO dates `YYYY-MM-DD` to natural localized spoken dates (`format_spoken_iso_dates`: `2026-01-11` → `11 يناير 2026` / `January 11, 2026`) so TTS never reads dashed numbers as digit runs ("2026 one one eleven").
+   - Join and truncate spoken lines strictly on complete sentence/clause boundaries (`join_spoken_lines_within_budget` / `trim_spoken_to_sentence_boundary`) so voice notes never cut off mid-sentence on a dangling word (e.g., `"تحب"`).
    - Skip leading scope preambles (`في الشركة النشطة حالياً...`) when substantive answer lines exist below so the voice note always speaks the actual decision/answer.
 4. **Pro Quality Model + Automatic Failover (`gemini-2.5-pro-tts` → `gemini-2.5-flash-tts` → `gemini-3.8-flash-lite-tts`):**
    - Set `SV_GEMINI_TTS_VOICE=Aoede` and `SV_GEMINI_TTS_MODEL=gemini-2.5-pro-tts` (`SV_PRICE_TTS_PER_REPLY=0.00185`) for maximum human breathing/intonation realism, backed by automatic failover to `gemini-2.5-flash-tts` and `gemini-3.8-flash-lite-tts`.
