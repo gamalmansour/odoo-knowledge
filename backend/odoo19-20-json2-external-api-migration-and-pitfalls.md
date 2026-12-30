@@ -5,7 +5,7 @@
 | Category      | backend                                    |
 | Odoo Versions | 19, 20                                     |
 | Severity      | 🔴 Critical                                |
-| Last Verified | 2026-12-24                                 |
+| Last Verified | 2026-12-30                                 |
 | Author        | ENG/Gamal Mansour                          |
 
 **Tags:** `json2`, `jsonrpc`, `external-api`, `bearer`, `odoo19`, `odoo20`, `deprecation`, `api-keys`
@@ -72,6 +72,7 @@ Build a **Hybrid Transport** (`GET /web/version` + `POST /json/2/<model>/<method
 - **Verify `login` ownership on onboarding:** Bearer auth authenticates purely by API key; check `res.users/read` `["login"]` if your UI collects both email and API key so mismatched pairs are rejected just like `common.authenticate`.
 - **Fallback for self-hosted passwords & proxies:** In `auto` mode, if `/json/2` returns `401 Invalid apikey` or non-JSON `404`/`405` HTML, probing `/jsonrpc` once preserves backward compatibility for self-hosted Odoo 19/20 instances using passwords or restrictive reverse proxies.
 - **Note the actual removal timeline:** Verified in Odoo 20.0 source (`addons/rpc/controllers/__init__.py`) — `/jsonrpc` still exists in Odoo 20.0 (deprecated) and is scheduled for removal in **Odoo 22** (self-hosted/Odoo.sh) and earlier on Odoo Online SaaS (`21.1`).
+- **Stale Keep-Alive sockets on pooled `/json/2` clients (read-only 1-retry rule):** Pooled `httpx`/`urllib` Keep-Alive connections closed by Nginx/Odoo raise `RemoteDisconnected`, `RemoteProtocolError`, `ECONNRESET`, `EPIPE`, or macOS `EPROTOTYPE`. Retry **once** with `Connection: close` ONLY for strict read-only methods (`GET /web/version`, `search_read`, `read`, `search`, `search_count`, `fields_get`, `read_group`, `formatted_read_group`, `name_search`, `default_get`, `get_view`, `context_get`, `has_access`) — **never** retry `create`/`write`/`unlink`/`action_post` or `TimeoutError` to prevent accounting double-posting.
 
 ## Verification
 
