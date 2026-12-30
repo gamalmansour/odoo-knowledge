@@ -1,0 +1,63 @@
+# Eliminating the "Black-Box Filter" Problem in ERP AI: Comparator Verifier, Option-2 Filter Confirmation Card & Deterministic Filter Receipts
+
+| Field         | Value                                      |
+|---------------|--------------------------------------------|
+| Category      | misc                                       |
+| Odoo Versions | All (15, 16, 17, 18, 19, 20)               |
+| Severity      | 🔴 Critical                                |
+| Last Verified | 2026-12-30                                 |
+| Author        | ENG/Gamal Mansour                          |
+
+**Tags:** `odoo-domain`, `filter-confirmation`, `comparator-inversion`, `voice-stt`, `polish-notation`, `amount-signed`, `secret-voice`
+
+---
+
+## Problem
+
+When an ERP user sends a colloquial voice/text filter query (e.g. *"فلتر لي المنتجات اللي سعر البيع فوق 100 ريال وتكلفتها أقل من 90 ريال"*), standard LLM-to-Odoo agents build `domain_json` silently in the background and reply *"يوجد 70 منتج"*. This creates three silent failure modes:
+
+1. **Operator inversion (`>` vs `<`) or dropped condition:** The LLM flips `>` into `<` or drops one of two numeric thresholds, and the user has zero visibility into what Odoo actually queried.
+2. **Number anchoring & Voice STT mishearing:** Once a number (`70`) is displayed, busy managers anchor on it without checking footnotes — even if Whisper misheard `90` as `19` or `100` as `1000`.
+3. **Missing proof columns:** Sample rows returned by `search_read` may omit the filtered columns (`list_price`, `standard_price`), preventing quick visual verification.
+
+## Root Cause
+
+- Read queries executed invisibly without deterministic verification of user-stated comparator polarities against the generated Odoo domain.
+- No pre-execution Filter Confirmation Card existed for explicit/numeric read filters, and final replies trusted the LLM to summarize its own filter instead of deterministically translating the executed `applied_domain` in Python.
+
+## Solution ✅
+
+Implement a 3-layer **Transparent Filter Architecture** (`domain_filter_verifier.py` + `filter_confirm_card.py`):
+
+1. **Pre-Execution Comparator Polarity & Missing-Threshold Verifier (`verify_domain_matches_utterance_filters`):**
+   - Extracts explicit `(polarity, number)` thresholds & ranges across 6 languages (supporting Arabic-Indic digits `٠-٩` and scale words `ألف`/`آلاف`/`k` = `×1,000`, `مليون`/`million` = `×1,000,000`), while excluding percentages (`%`/`٪`), time durations (`آخر 30 يوم`), and negated phrases (`ما عدا اللي فوق 100`).
+   - Normalizes negative-signed Odoo vendor bill fields (`amount_total_signed < -100000` ≡ `amount_total > 100000`) before comparison.
+   - Immediately rejects flipped operators (`>` vs `<`) or dropped numeric thresholds with an actionable tool error so the LLM self-corrects before showing any card or answer.
+
+2. **Option-2 Interactive Filter Confirmation Card with `$0.00` Direct Execution (`filter_confirm_card.py`):**
+   - On pure read queries with ANY explicit numeric comparison threshold, explicit `"فلتر / filter"` verb, or compound multi-condition / `OR` filter (while keeping simple daily KPIs, single-ID lookups, zero-stock checks, exports, and write turns frictionless):
+   - Pauses BEFORE showing counts, resolves `many2one` IDs to display names, stores the normalized domain in `session_scratchpads["pending_filter_confirm"]`, and shows a localized bulleted **🔎 تأكيد الفلتر قبل عرض النتيجة** card with 2 Meta-WhatsApp-compliant (`<= 20` char) buttons (`flt:ok:<id>` / `flt:no:<id>`).
+   - Tapping `✅ تأكيد الفلتر` executes the exact confirmed domain directly in Python at **`$0.00` LLM tokens (~150ms)**, auto-projecting the filtered columns (`ensure_filter_fields_in_query`) and saving `last_query` for seamless follow-up actions.
+
+3. **Deterministic Python Applied-Filter Receipt (`format_domain_human_receipt` + `formatter.py`):**
+   - Translates the ACTUAL executed `applied_domain` (including Odoo Polish prefix notation `|` / `&` / `!` and flipping negative `*_signed` bill leaves back to positive human-readable `أكبر من 100,000`) using live `fields_get` labels and selection labels, appending `🔎 الفلتر المُطبّق فعلياً: ...` at the end of every filtered read reply.
+
+## ⚠️ Pitfalls
+
+- **Odoo Negative `*_signed` Vendor Bills (`account.move`):** `_normalize_account_move_amount_domain` rewrites vendor bill `['amount_total', '>', 100000]` to `['amount_total_signed', '<', -100000]`. Both the polarity verifier AND human receipt formatter MUST invert `< -X` back to `> +X` for `*_signed` fields, otherwise vendor bill filters falsely trigger inversion errors or render ugly `"أقل من -100000"` text!
+- **Arabic Scale Multipliers (`100 ألف` / `2 مليون`):** Always parse trailing `ألف`/`آلاف`/`k`/`مليون` multipliers on numeric regex extractions, otherwise `"فوق 100 ألف"` compares `100` against `100000`.
+- **Negation with Relative Pronouns (`ما عدا اللي فوق 100`):** Include optional relative pronouns (`اللي`, `التي`, `those`, `that`) between negation cues and comparator cues so negated phrases are never misclassified as positive thresholds.
+- **Meta WhatsApp 20-Char Reply Button Limit:** Keep all `flt:ok` / `flt:no` button labels `<= 20` characters across all 6 languages (`ar`, `en`, `es`, `fr`, `de`, `it`).
+
+## Verification
+
+```bash
+cd "odoo stander v2"
+PYTHONPATH=. python3 -m unittest tests.test_filter_confirmation_and_verifier tests.test_live_qa_round2_fixes tests.test_architecture_hygiene -v
+./scripts/release_gate.sh
+```
+
+## References
+
+- Related entry: `misc/llm-multi-turn-bulk-update-amnesia-and-formula-engine.md`
+- Secret Voice ERP v2 Task Log: `TSK-363`
