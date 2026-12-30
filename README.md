@@ -28,7 +28,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 
 ## 📂 Repository Architecture & Categories
 
-### Part I — Odoo ERP Core & Enterprise Architecture (585 Entries)
+### Part I — Odoo ERP Core & Enterprise Architecture (586 Entries)
 
 | Category | Folder | Entries | Scope |
 |---|---|---:|---|
@@ -38,7 +38,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 | **[Views, QWeb Reports & Actions](#views-qweb-reports-actions)** | `views/` | **87** | XML views (Form, List, Kanban, Search, Gantt), QWeb PDF layouts, window actions, and XPath |
 | **[Frontend, OWL & POS UI](#frontend-owl-pos-ui)** | `frontend/` | **13** | OWL 2/3 components, JavaScript widgets, POS screens, Portal JS, and WebGL/Canvas client actions |
 | **[Backend, Controllers, APIs & Testing](#backend-controllers-apis-testing)** | `backend/` | **38** | HTTP/JSON-RPC controllers, REST auth, `TransactionCase`/`HttpCase` testing, server actions, and hardware bridges |
-| **[Security, ACLs & Multi-Company](#security-acls-multi-company)** | `security/` | **50** | Access rights (`ir.model.access.csv` / `ir.access.csv`), record rules (`ir.rule`), groups, and multi-company isolation |
+| **[Security, ACLs & Multi-Company](#security-acls-multi-company)** | `security/` | **51** | Access rights (`ir.model.access.csv` / `ir.access.csv`), record rules (`ir.rule`), groups, and multi-company isolation |
 | **[Performance & Query Optimization](#performance-query-optimization)** | `performance/` | **8** | SQL profiling, N+1 prevention, batch engines, PostgreSQL window functions, and caching |
 | **[Upgrades & Version Migrations](#upgrades-version-migrations)** | `upgrade/` | **37** | Version migrations (Odoo 15 → 20), breaking API changes, and code replacement cookbooks |
 | **[Data Migration & ETL Imports](#data-migration-etl-imports)** | `data_migration/` | **6** | Complex Excel/CSV imports, header auto-mapping, relational resolution, and barcode/product ETL |
@@ -508,7 +508,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 
 ### Security, ACLs & Multi-Company
 
-> **Folder:** `security/` · **Entries:** 50 · Access rights (`ir.model.access.csv` / `ir.access.csv`), record rules (`ir.rule`), groups, and multi-company isolation
+> **Folder:** `security/` · **Entries:** 51 · Access rights (`ir.model.access.csv` / `ir.access.csv`), record rules (`ir.rule`), groups, and multi-company isolation
 
 | # | File | Severity | Versions | Tags | Summary |
 |---:|---|---|---|---|---|
@@ -554,14 +554,15 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 | 40 | [public-binary-image-route-must-whitelist-model-and-gate-record.md](security/public-binary-image-route-must-whitelist-model-and-gate-record.md) | 🟡 Medium | 16, 17, 18, 19 | `ir.binary`, `image`, `web/image`, `public`, `auth=public` | A public (no-login) image-proxy route needs an explicit model whitelist + record gate, or `/web/image` itself, to avoid IDOR / ... |
 | 41 | [public-user-inactive-res-currency-accesserror.md](security/public-user-inactive-res-currency-accesserror.md) | 🔴 Critical | 15, 16, 17, 18, 19 (or "A... | `security`, `access-rights`, `public-user`, `portal-user`, `qweb` | AccessError: You are not allowed to access 'Currency' (res.currency) records during QWeb rendering |
 | 42 | [purchase-team-visibility-buyer-hijack-and-double-validation.md](security/purchase-team-visibility-buyer-hijack-and-double-validation.md) | 🔴 Critical | 17, 18, 19 | `purchase`, `ir.rule`, `buyer_id`, `double_validation`, `ormcache` | Purchase Personal-Order Record Rule vs `partner.buyer_id` Hijack & Double-Validation Approval Bypass |
-| 43 | [shipped-secret-default-plus-active-dev-gateway-is-a-payment-bypass.md](security/shipped-secret-default-plus-active-dev-gateway-is-a-payment-bypass.md) | 🔴 Critical | All | `security`, `payment`, `webhook`, `hmac`, `ir.config_parameter` | A Shipped Secret Default + an Active Dev Gateway = Full Payment Bypass |
-| 44 | [smart-button-counter-blocks-opening-the-form.md](security/smart-button-counter-blocks-opening-the-form.md) | 🔴 Critical | All | `access-rights`, `smart-button`, `computed-fields`, `search_count`, `sudo` | A Smart-Button Counter Blocks Opening the Form Entirely |
-| 45 | [sod-approval-checks.md](security/sod-approval-checks.md) | 🔴 Critical | All | `security`, `sod`, `approvals`, `workflow` | Segregation of Duties (SoD) in Custom Approval Engines |
-| 46 | [stateless-staff-token-checks-exists-not-active-and-implied-groups.md](security/stateless-staff-token-checks-exists-not-active-and-implied-groups.md) | 🔴 Critical | All | `security`, `jwt`, `rest-api`, `res.users`, `active` | A Stateless Staff Token Outlives Offboarding: `exists()` Is Not `active`, and Groups Imply Each Other |
-| 47 | [stock-barcode-button-security-group.md](security/stock-barcode-button-security-group.md) | 🟢 Low | 17, 18, 19 | `security`, `owl`, `stock_barcode`, `access-rights` | Adding Security Group Access Rights to Stock Barcode OWL Buttons |
-| 48 | [trial-daily-limit-toggle-vs-token-budget-split-brain.md](security/trial-daily-limit-toggle-vs-token-budget-split-brain.md) | 🔴 Critical | All (external multi-tenan... | `security`, `quota`, `billing`, `trial`, `token-budget` | Split-Brain Daily Quota Toggle: Disabling Daily Message Caps Leaves Daily Token Budget Blocking Beta Trials |
-| 49 | [webhook-fail-closed-without-channel-secret-disables-ecommerce.md](security/webhook-fail-closed-without-channel-secret-disables-ecommerce.md) | 🔴 Critical | All | `webhook`, `security`, `salla`, `ecommerce`, `hmac` | E-Commerce Webhook Fail-Closed Secret Enforcement Disables Live Store Subscriptions |
-| 50 | [x-forwarded-for-spoofing-bypasses-login-rate-limit.md](security/x-forwarded-for-spoofing-bypasses-login-rate-limit.md) | 🔴 Critical | All (any Python/FastAPI/O... | `security`, `rate-limit`, `x-forwarded-for`, `reverse-proxy`, `brute-force` | X-Forwarded-For Spoofing Bypasses Login Brute-Force Rate Limits |
+| 43 | [safe-internal-chatter-log-note-vs-raw-message-post.md](security/safe-internal-chatter-log-note-vs-raw-message-post.md) | 🟡 Medium | 15, 16, 17, 18, 19, 20 | `security`, `chatter`, `message_post`, `mail.mt_note`, `log-note` | Safe Internal Odoo Chatter Log Notes (`mail.mt_note`) vs. Blocking Raw `message_post` |
+| 44 | [shipped-secret-default-plus-active-dev-gateway-is-a-payment-bypass.md](security/shipped-secret-default-plus-active-dev-gateway-is-a-payment-bypass.md) | 🔴 Critical | All | `security`, `payment`, `webhook`, `hmac`, `ir.config_parameter` | A Shipped Secret Default + an Active Dev Gateway = Full Payment Bypass |
+| 45 | [smart-button-counter-blocks-opening-the-form.md](security/smart-button-counter-blocks-opening-the-form.md) | 🔴 Critical | All | `access-rights`, `smart-button`, `computed-fields`, `search_count`, `sudo` | A Smart-Button Counter Blocks Opening the Form Entirely |
+| 46 | [sod-approval-checks.md](security/sod-approval-checks.md) | 🔴 Critical | All | `security`, `sod`, `approvals`, `workflow` | Segregation of Duties (SoD) in Custom Approval Engines |
+| 47 | [stateless-staff-token-checks-exists-not-active-and-implied-groups.md](security/stateless-staff-token-checks-exists-not-active-and-implied-groups.md) | 🔴 Critical | All | `security`, `jwt`, `rest-api`, `res.users`, `active` | A Stateless Staff Token Outlives Offboarding: `exists()` Is Not `active`, and Groups Imply Each Other |
+| 48 | [stock-barcode-button-security-group.md](security/stock-barcode-button-security-group.md) | 🟢 Low | 17, 18, 19 | `security`, `owl`, `stock_barcode`, `access-rights` | Adding Security Group Access Rights to Stock Barcode OWL Buttons |
+| 49 | [trial-daily-limit-toggle-vs-token-budget-split-brain.md](security/trial-daily-limit-toggle-vs-token-budget-split-brain.md) | 🔴 Critical | All (external multi-tenan... | `security`, `quota`, `billing`, `trial`, `token-budget` | Split-Brain Daily Quota Toggle: Disabling Daily Message Caps Leaves Daily Token Budget Blocking Beta Trials |
+| 50 | [webhook-fail-closed-without-channel-secret-disables-ecommerce.md](security/webhook-fail-closed-without-channel-secret-disables-ecommerce.md) | 🔴 Critical | All | `webhook`, `security`, `salla`, `ecommerce`, `hmac` | E-Commerce Webhook Fail-Closed Secret Enforcement Disables Live Store Subscriptions |
+| 51 | [x-forwarded-for-spoofing-bypasses-login-rate-limit.md](security/x-forwarded-for-spoofing-bypasses-login-rate-limit.md) | 🔴 Critical | All (any Python/FastAPI/O... | `security`, `rate-limit`, `x-forwarded-for`, `reverse-proxy`, `brute-force` | X-Forwarded-For Spoofing Bypasses Login Brute-Force Rate Limits |
 
 ### Performance & Query Optimization
 
@@ -783,7 +784,7 @@ odoo-knowledge/
 ├── views/                  ← 87 entries
 ├── frontend/               ← 13 entries
 ├── backend/                ← 38 entries
-├── security/               ← 50 entries
+├── security/               ← 51 entries
 ├── performance/            ← 8 entries
 ├── upgrade/                ← 37 entries
 ├── data_migration/         ← 6 entries
@@ -793,7 +794,7 @@ odoo-knowledge/
 └── cross_platform/         ← 20 entries
 ```
 
-- **Total Indexed Entries:** 605 (585 Odoo ERP + 20 Cross-Platform R&D)
+- **Total Indexed Entries:** 606 (586 Odoo ERP + 20 Cross-Platform R&D)
 - **Last Synchronized:** 2026-12-30
 - **Lead Author & Maintainer:** ENG/Gamal Mansour
 - **Contributors:** ENG/Gamal Mansour, ENG/Mohamed Saber, ENG/Mohamed Hamdy
