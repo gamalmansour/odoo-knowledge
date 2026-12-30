@@ -53,6 +53,7 @@ Implement a 3-layer **Transparent Filter Architecture** (`domain_filter_verifier
 - **Grouped Excel Subtotals (`=SUBTOTAL(9, ...)`) & Paginated Export:** When exporting filtered Odoo lists to `.xlsx` with `group_by`, NEVER use plain `=SUM(...)` for the Grand Total over rows containing inline group subtotals (it double-counts every record). Use `=SUBTOTAL(9, ...)` for both per-group subtotals and the Grand Total (natively ignores nested `SUBTOTAL` rows in Excel and LibreOffice), paginate `search_read` in 500-row chunks up to 5,000 rows, and embed the deterministic `🔎 الفلتر المُطبّق فعلياً` receipt inside both the workbook subtitle and chat reply.
 - **Skip Auto-TTS on Visual Filter Confirmation Cards (`flt:`):** Filter Confirmation Cards have `flt:ok:`/`flt:no:` buttons (no `plan_id`) and are meant for rapid visual scanning; exclude them from automatic TTS unless the user explicitly requested voice on that turn, avoiding ~6s of wasted TTS latency.
 - **Unmistakable `«...»` Delimiters on `ilike` Literals & User-Correction Smart Escalation:** Always wrap `ilike`/`like` filter values in `«...»` (`اسم المنتج يحتوي على «["»`) and resolve model-specific `name` labels (`product.product` -> `اسم المنتج`, not generic `الوصف / البيان`) so a stray character like `["` (instead of `[`) glares visually on mobile cards. Escalate explicit user-correction turns (`فهمتني غلط` / `مش قصدي` / `you misunderstood` / `I meant`) to Smart Model so lightweight models don't mash punctuation symbols together, and suppress exploratory `query_odoo_records` truncation footers when the final answer comes from a non-truncated `aggregate_odoo` count.
+- **No Duplicate Receipt After Card Confirmation & Hide Constant Boolean Flags (`TSK-367`):** When the user just confirmed a Filter Confirmation Card (`flt:ok:`), omit the trailing `🔎 الفلتر المُطبّق فعلياً` line from the immediate callback result (keep the receipt ONLY on direct non-card replies and inside Excel reports), and exclude constant boolean filter flags (`sale_ok`, `purchase_ok`, `is_storable`, or any bool identical across all shown rows) from per-row extras so sample lists never repeat `— قابل للبيع: نعم` on every row.
 
 ## Verification
 
@@ -65,4 +66,4 @@ PYTHONPATH=. python3 -m unittest tests.test_filter_confirmation_and_verifier tes
 ## References
 
 - Related entry: `misc/llm-multi-turn-bulk-update-amnesia-and-formula-engine.md`
-- Secret Voice ERP v2 Task Log: `TSK-363`, `TSK-364`, `TSK-365`
+- Secret Voice ERP v2 Task Log: `TSK-363`, `TSK-364`, `TSK-365`, `TSK-367`
