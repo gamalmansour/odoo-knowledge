@@ -33,10 +33,11 @@ When sending Arabic ERP replies to expressive Gemini TTS (`gemini-2.5-flash-tts`
    - **Write Arabic TTS delivery directions in NATIVE Arabic (NOT English!):** Passing English conditioning text (`VOICE DELIVERY DIRECTION... Egyptian Arabic`) right before Arabic speech pulls `gemini-2.5-flash-tts` / `gemini-2.5-pro-tts` prosody toward stiff/accented Arabic. Writing the delivery direction natively in Arabic matching the exact target dialect (`تحدثي باللهجة المصرية القاهرية العامية الطبيعية 100%...`) and matching the speaker's voice gender (`Aoede`/`Sulafat`/`Kore` → female; `Orus`/`Charon`/`Puck` → male) produces authentic colleague-like human delivery.
    - Only apply Arabic directions when `catalog_lang(lang) == "ar"` (leaving `en/es/fr/de/it` untouched).
    - Resolve dialect in strict priority order:
-     1. Distinctive cues in the **user's own utterance** (`eg`, `gulf`, `levant`) — so an Egyptian consultant testing a Saudi `Asia/Riyadh` Odoo DB still gets natural Egyptian delivery, while a Saudi user on any DB gets Gulf delivery.
-     2. Distinctive cues in the **spoken text** itself (e.g., onboarding welcome clip or colloquial confirmation summary).
-     3. Fallback to the user's **Odoo timezone** (`Africa/Cairo` → `eg`, `Asia/Riyadh`/`Asia/Dubai`/`Asia/Kuwait`/`Asia/Qatar`/`Asia/Bahrain`/`Asia/Muscat` → `gulf`, `Asia/Amman`/`Asia/Beirut`/`Asia/Damascus` → `levant`).
-     4. Neutral fallback → **`msa`** (clear warm white Arabic — العربية البيضاء السلسة — explicitly forbidding foreign accents and mid-sentence dialect switching).
+     1. Distinctive cues in the **user's own utterance** (`eg`, `gulf`, `levant`) — including common spelling variants like `كدة` (`ة`), `عليا`, `تاني`, `بقولك`.
+     2. Distinctive cues in the **user's recent session messages** (`memory.get_recent_user_text` — `Session Dialect Memory`) so short/neutral turns (`"رد عليا فويس"`, `"تمام"`, `"المبيعات كام؟"`) never forget the user's dialect and fall back to a foreign Odoo DB timezone (e.g., an Egyptian consultant on a Saudi `Asia/Riyadh` DB).
+     3. Distinctive cues in the **spoken text** itself (e.g., onboarding welcome clip or colloquial confirmation summary).
+     4. Fallback to the user's **Odoo timezone** (`Africa/Cairo` → `eg`, `Asia/Riyadh`/`Asia/Dubai`/`Asia/Kuwait`/`Asia/Qatar`/`Asia/Bahrain`/`Asia/Muscat` → `gulf`, `Asia/Amman`/`Asia/Beirut`/`Asia/Damascus` → `levant`).
+     5. Neutral fallback → **`msa`** (clear warm white Arabic — العربية البيضاء السلسة — explicitly forbidding foreign accents and mid-sentence dialect switching).
 2. **Match LLM First-Person Gender to Active Voice Timbre (`_build_assistant_persona_opening`):**
    - Never let a female voice (`Aoede`, `Sulafat`, `Kore`) say masculine Arabic self-references (`أنا آسف` / `جاهز`). Dynamically derive assistant grammatical gender from `resolve_voice_gender(effective_voice)` in both `prompt_builder.py` (female: `زميلة عمل خبيرة` / `أنا آسفة` / `جاهزة`; male: `زميل عمل خبير` / `أنا آسف` / `جاهز`) and `/voice <name>` preview clips (`slash_commands.py`).
    - Enforce **Answer-First** natural conversational phrasing in Arabic replies (direct decision/answer on line 1, concise scope note at the end, avoiding stiff MSA or inline English jargon like `(Quant)`).
@@ -51,6 +52,7 @@ When sending Arabic ERP replies to expressive Gemini TTS (`gemini-2.5-flash-tts`
 
 - **Never write Arabic expressive TTS style prompts in English:** Live A/B audio tests prove that English headers before Arabic scripts subtly distort Gemini 2.5 TTS into accented/stiff Arabic; always use native Arabic instructions matching the target dialect and voice gender.
 - **Never mismatch voice timbre gender and LLM self-gender:** A female voice (`Aoede`/`Sulafat`/`Kore`) speaking masculine Arabic (`أنا آسف` / `جاهز`) immediately breaks user immersion.
+- **Never read raw `/voice` help messages aloud when enabling `always_voice`:** Passing the literal UI string (`تم حفظ تفضيل الرد الصوتي (+ النص تحت) بأمر /voice...`) makes TTS read `"سلاش فويس"` robotically. Use a dedicated dialect-matched spoken confirmation (`build_always_voice_enabled_spoken_script`).
 - **Never include pan-Arabic words (`طيب`, `يعني`, `عشان`, `خلاص`) in Egyptian dialect cues:** Gulf and Levantine users use them constantly and would be misclassified as Egyptian.
 - **Never inject the delivery direction into verbatim models (`gemini-3.8-flash-lite-tts`):** Verbatim TTS models read prompt headers aloud; restrict delivery directions strictly to expressive models (`gemini-2.5-flash-tts`, `gemini-2.5-pro-tts`).
 - **Always place the dialect line BEFORE `SPEAK ONLY THIS TEXT:\n`:** Anything placed after the marker is read aloud verbatim.
