@@ -51,7 +51,10 @@ lots = client.execute_kw(
 )
 ```
 
-### 2. Upsert `stock.quant` Under `context={"inventory_mode": True}`
+### 2. Bulk Multi-Create (`create([50])`) & Grouped `stock.quant` Upsert Under `inventory_mode=True`
+
+- **Standard models (`v15–v19`):** Pass lists of 50 dicts (`execute_kw(model, "create", [vals_list])`) — 500 records = **10 RPCs (~5–8s)** instead of 500 sequential RPCs, falling back to per-row isolation ONLY if a chunk fails so valid rows still succeed and failing rows get itemized errors. Works identically on JSON-RPC (`v15–v18`) and `/json/2` (`v19+`, mapped to `vals_list`).
+- **`stock.quant` bulk count sheets:** Prefetch existing quants in 1 batched `search_read` per 100 products, group existing quants sharing identical count values (`0.0`, `1.0`, etc.) into single multi-ID `write([ids], wvals)` RPCs, and multi-create brand-new quants in chunks of 50 — all under `context={"inventory_mode": True}` and a dedicated bulk-import RPC budget scope (`360 RPC/min`).
 
 ```python
 inv_ctx = {"context": {"inventory_mode": True}}
