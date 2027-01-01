@@ -45,17 +45,19 @@ def convert_local_to_usd_cents(local_amount: float, rate_per_usd: float) -> int:
 ### 2. Use 3 Catalog Products + Server-Side Non-Catalog `POST /transactions`
 Create only 3 Products (`Solo`, `Company`, `AI Top-Up`, `tax_category="saas"`), then call `POST /transactions` server-side with inline `price` (`tax_mode: "external"`, `unit_price: {"amount": str(unit_usd_cents), "currency_code": "USD"}`, optional `billing_cycle`) and signed `custom_data` (`sv_sig` HMAC tag). Return the resulting `txn_...` ID to `Paddle.Checkout.open({ transactionId })`.
 
-### 3. Fail-Closed `Paddle-Signature` Verification + Dual Idempotency
+### 3. Fail-Closed `Paddle-Signature` Verification, Server-Authoritative Intent & Retryable Idempotency
 ```python
-# Verify raw bytes against ts=<unix>;h1=<hex> (supports multiple h1 values during key rotation)
+# Verify raw bytes against ts=<unix>;h1=<hex> (reject non-ASCII/oversized headers with 401, never 500)
 signed_payload = f"{ts_str}:".encode("utf-8") + raw_body
 expected = hmac.new(webhook_secret.encode("utf-8"), signed_payload, hashlib.sha256).hexdigest().lower()
 ok = any(hmac.compare_digest(expected, cand) for cand in h1_signatures)
 ```
-- Fail closed: return `HTTP 503` if `PADDLE_WEBHOOK_SECRET` is unset, `HTTP 401` on invalid/expired timestamp (`> 300s`).
-- Fulfill Top-Ups ONLY on `transaction.completed` (NOT `transaction.paid`).
-- Enforce BOTH atomic `paddle_webhook_events(event_id PRIMARY KEY)` claim (`INSERT ... ON CONFLICT DO NOTHING`) AND a per-`(tenant_id, transaction_id)` check (`topup_usd_granted > 0`) before granting credits.
-- Guard out-of-order subscription webhooks by comparing `occurred_at < last_event_at`, and NEVER downgrade/suspend admin VIP `plan_tier='exempt'` tenants.
+- **Never trust browser `custom_data` on `transaction.completed`:** `Paddle.Checkout.updateCheckout({ customData })` lets buyers overwrite `custom_data` directly in DevTools before paying! Persist immutable server checkout intent (`tenant_id`, `plan_or_pack_code`, `seats`, `expected_quantity`, `expected_amount_cents`, `expected_topup_usd`) in `paddle_transactions` at transaction creation time and look up by `transaction_id` on webhook delivery. Require a mandatory valid `sv_sig` HMAC for any out-of-band `custom_data` (fail-closed — never `if custom_data.get("sv_sig"):`).
+- **Lock `price.quantity` AND verify paid amounts:** Set inline `price.quantity = {"minimum": N, "maximum": N}` in `POST /transactions` (verified live on Paddle Sandbox: Paddle rejects quantity downgrades with `400 transaction_item_quantity_out_of_range`), AND verify `currency == "USD"`, `paid_qty >= expected_quantity`, and `paid_subtotal_cents >= expected_amount_cents` before granting seats or credits.
+- **Retryable Webhook Idempotency (`status='error'`):** Do NOT permanently swallow a failed `event_id` as duplicate! If processing raises a transient DB/runtime error, mark `paddle_webhook_events.status = 'error'`, return `HTTP 500` so Paddle retries, and atomically re-claim `WHERE event_id = ? AND status = 'error'` on retry.
+- **Atomic Top-Up Credit Claim & Refund Clawback:** Fulfill Top-Ups ONLY on `transaction.completed` using a single locked SQL claim (`claim_paddle_topup_grant` checking `topup_usd_granted <= 0`) to defeat concurrent multi-event races, and claw back full refunds via a separate positive refund metric (`budget_topup_refund_micro_usd`) when usage ledgers ignore `amount <= 0`.
+- **Shared-Email Isolation (Portal & Adjustments):** Never pre-mutate Paddle `/customers`, `/addresses`, or `/businesses` by unverified email before payment (use Paddle.js `customer.business` pre-fill instead); disable Customer Portal (`HTTP 409`) whenever `count_tenants_for_paddle_customer(cust_id) > 1`; resolve chargebacks/refunds strictly via `transaction_id` -> `subscription_id`, NEVER `customer_id`.
+- **State-Machine & Access Invariants:** Ignore `canceled`/`paused`/`past_due` for superseded old `sub_id`, block duplicate active subscriptions (`HTTP 409`), protect VIP `exempt` and admin/chargeback-blocked tenants from Paddle auto-reactivation, ignore late `transaction.completed` after cancellation, break same-second timestamp ties (`canceled > paused > past_due > active`), gate company `/billing` links to workspace admins with short-lived revocable `v2` tokens, and enforce `current_period_end + 72h` grace expiry plus `SV_PADDLE_SANDBOX_ALLOWLIST_TENANTS` when running Sandbox on a public domain.
 
 ### 4. Required CSP & Domain Approval Wording
 - Allow `https://cdn.paddle.com`, `https://sandbox-cdn.paddle.com` (required for Sandbox `paddle.css`!), `https://public.profitwell.com`, `https://*.paddle.com`, `https://buy.paddle.com`, `https://sandbox-buy.paddle.com`, and `https://*.profitwell.com` on `/billing`.
@@ -65,16 +67,19 @@ ok = any(hmac.compare_digest(expected, cand) for cand in h1_signatures)
 
 ## ⚠️ Pitfalls
 
+- **Browser `Paddle.Checkout.updateCheckout` Tampering (CRITICAL):** Paddle intentionally lets client JS overwrite `customData` on draft transactions. Relying on `custom_data` without server-stored `paddle_transactions` intent or mandatory HMAC verification lets a buyer pay `$10` for a Solo plan and activate a 49-seat Company plan or hijack another `tenant_id`.
+- **Unbounded Inline `price.quantity`:** Omitting `quantity: {"minimum": N, "maximum": N}` on inline non-catalog prices lets buyers edit seat quantity down to `1` in checkout while retaining original `custom_data`.
+- **Swallowing Failed Webhooks as Duplicates:** Inserting `event_id` into `paddle_webhook_events` before processing without allowing re-claim on `status='error'` causes permanent payment loss whenever a transient DB lock occurs during webhook delivery.
+- **Pre-Payment Customer Lookup by Unverified Email:** Calling `GET /customers?email=...` and attaching `POST /customers/{id}/businesses` before payment lets an unauthenticated buyer mutate another customer's Paddle business/tax record and inherit their Customer Portal session.
 - **Never pass float amounts to Paddle Billing v2:** `unit_price.amount` MUST be a string of integer minor units (`"1333"` for `$13.33`), never `"13.33"` or `13.33`.
 - **Sandbox `paddle.css` CSP block:** In Sandbox mode (`Paddle.Environment.set("sandbox")`), Paddle.js dynamically injects `https://sandbox-cdn.paddle.com/paddle/v2/assets/css/paddle.css`; omitting `https://sandbox-cdn.paddle.com` from `style-src` blocks checkout styles.
 - **Stale cross-environment `customer_id`:** After cutting over from Sandbox to Production, a stored Sandbox `ctm_...` causes `POST /transactions` to fail with `HTTP 400 bad_request`. Auto-retry once without `customer_id` when Paddle returns `400/404`.
-- **Never parse JSON before verifying `Paddle-Signature`:** Always read exact raw HTTP request bytes first.
-- **Avoid the "Locked-Out Buyer" Deadlock:** Keep `/billing` / `/upgrade` commands reachable even after `trial_expired` or Paddle cancellation suspension so customers can pay and immediately reactivate.
-- **B2B Tax ID Pre-fill in Egypt/KSA/UAE (B2C-Only VAT):** Paddle charges `14%` (EG), `15%` (SA), `5%` (AE), and `10%` (BH) on B2C only. To pre-fill B2B Tax IDs (`9` digits EG, `15` digits SA/AE/BH) in `Paddle.Checkout.open({ transactionId, customer })`, nest `business: { name, taxIdentifier }` **inside** `customer` alongside `email` and `address: { countryCode }`, and omit `customer_id` on the draft transaction whenever falling back from server-side `POST /customers/{id}/businesses` (`403`).
+- **Never parse JSON before verifying `Paddle-Signature`:** Always read exact raw HTTP request bytes first, and guard `.isascii()` so non-ASCII headers/tokens return `401` rather than crashing `hmac`/HTTP handling with `500`.
+- **B2B Tax ID Pre-fill in Egypt/KSA/UAE (B2C-Only VAT):** Paddle charges `14%` (EG), `15%` (SA), `5%` (AE), and `10%` (BH) on B2C only. Reject all-identical dummy IDs (`000000000`). Pre-fill via Paddle.js `Paddle.Checkout.open({ transactionId, customer: { email, address: { countryCode }, business: { name, taxIdentifier } } })` without mutating existing Paddle customer records pre-payment.
 
 ---
 
 ## Verification
 
-- Verified live against `https://developer.paddle.com/concepts/sell/supported-currencies` and `https://developer.paddle.com/webhooks/signature-verification` (`HTTP 200 OK`).
-- Covered by unit + FastAPI HTTP integration tests in `odoo stander v2/tests/test_paddle_billing.py`.
+- Verified live against `https://developer.paddle.com/concepts/sell/supported-currencies`, `https://developer.paddle.com/webhooks/signature-verification`, and live Paddle Sandbox (`POST /transactions` with `price.quantity = {minimum: 12, maximum: 12}` rejecting `PATCH` downgrade to `1` with `HTTP 400 transaction_item_quantity_out_of_range`).
+- Covered by unit, FastAPI HTTP, concurrency, and red-team security regression suites in `odoo stander v2/tests/test_paddle_billing.py` and `odoo stander v2/tests/test_paddle_security_audit.py`.
