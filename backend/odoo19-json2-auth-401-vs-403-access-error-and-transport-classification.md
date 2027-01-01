@@ -5,7 +5,7 @@
 | Category      | backend                                    |
 | Odoo Versions | 15, 16, 17, 18, 19, 20                     |
 | Severity      | 🔴 Critical                                |
-| Last Verified | 2026-12-28                                 |
+| Last Verified | 2027-01-01                                 |
 | Author        | ENG/Gamal Mansour                          |
 
 **Tags:** `json2`, `jsonrpc`, `authentication`, `http-401`, `http-403`, `AccessError`, `fail-closed`, `zero-trust`
@@ -60,19 +60,22 @@ def _classify_verify_exception(exc: Exception, lang: str) -> tuple[str, str]:
 ```
 
 - **Short-circuit service-account fallback on transient/quota errors:** If `execute_service_kw` fails with `QuotaExceededError`, `TimeoutError`, `ConnectionError`, `OdooRPCError(is_transport=True)`, or HTTP `5xx`, return immediately without calling personal `authenticate()`.
-- **Propagate structured failure status (`auth_error` / `quota` / `error`)** to caller telemetry (`conversation_qa_logs`) instead of hardcoding `auth_error` whenever `session is None`, while keeping the public `verify_session()` 2-tuple signature intact (e.g., via a thread-local `last_verify_status` property + `verify_session_detailed()`).
+- **Propagate structured failure status (`auth_error` / `quota` / `error`) AND a secret-redacted diagnostic note** to caller telemetry (`conversation_qa_logs.error_note`) and server `WARNING` logs (e.g., thread-local `last_verify_status` + `last_verify_error_note`, always reset at the start of every `verify_session_detailed()` call so sequential turns never bleed). Strip any raw API keys before storing, and ensure QA status classifiers do not let a diagnostic `error_note` overwrite an explicit `quota` or `auth_error` status when a user-facing response was returned.
+- **Resolve pre-auth error language from `user_link.chat_lang` before `tenant.default_lang`:** On punctuation-only or neutral messages (e.g., `.`) or inline callbacks while credentials are revoked, check the stored `user_link.chat_lang` / `user_link.lang` first so Arabic users on `en_US` Odoo databases still receive Arabic reconnect instructions.
+- **Reuse existing individual workspaces on `/connect` key rotation (fail-closed):** After live Odoo authentication confirms `(odoo_url, odoo_db, odoo_login, odoo_user_id)`, reuse the existing active individual tenant instead of spawning duplicate tenants (preserving `exempt`/`paid` tiers, rules, and history), keep the Zero-Trust `SV-XXXXXX` channel ceremony before updating `user_links.odoo_api_key`, and fail closed if the matched tenant or link is `blocked` or `suspended`.
 
 ## ⚠️ Pitfalls
 
 - **Never treat HTTP `403` blindly as "account disabled"**: Odoo 19 `/json/2` returns `403` for `AccessError`, and reverse proxies/WAFs return `403` during bot/rate blocks.
-- **Never fail open on outages**: changing the user-facing error message and telemetry status must NEVER bypass the Zero-Trust gate; `session` must remain `None` for both message turns and approval callbacks.
+- **Odoo 19 API Key Duration auto-expiry**: Odoo 19 asks for a Duration when generating a personal API Key — explicitly instruct users (both in `/connect` and in `id.auth_revoked` messages) to select **Persistent Key** so keys do not silently expire and return HTTP `401 Invalid apikey`.
+- **Never fail open on outages or blocks**: changing the user-facing error message, telemetry status, or reconnect reuse flow must NEVER bypass the Zero-Trust gate or allow a `blocked`/`suspended` workspace to reactivate via `/connect`.
 - **Check Layer-1 fast-path catch blocks too**: swallowing `QuotaExceededError` or transport `OdooRPCError` into `return None` inside a Layer-1 engine causes the orchestrator to escalate to a paid cloud LLM on an already-down or over-quota Odoo instance.
 
 ## Verification
 
 ```bash
 cd "odoo stander v2"
-PYTHONPATH=. python3 -m unittest tests/test_closed_world_and_verify_errors.py tests/test_auth_error_slo_isolation.py
+PYTHONPATH=. python3 -m unittest tests/test_closed_world_and_verify_errors.py tests/test_auth_error_slo_isolation.py tests/test_auth_diagnostics_and_reconnect.py
 ```
 
 ## References
