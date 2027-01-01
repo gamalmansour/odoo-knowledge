@@ -28,7 +28,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 
 ## 📂 Repository Architecture & Categories
 
-### Part I — Odoo ERP Core & Enterprise Architecture (590 Entries)
+### Part I — Odoo ERP Core & Enterprise Architecture (591 Entries)
 
 | Category | Folder | Entries | Scope |
 |---|---|---:|---|
@@ -42,7 +42,7 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 | **[Performance & Query Optimization](#performance-query-optimization)** | `performance/` | **8** | SQL profiling, N+1 prevention, batch engines, PostgreSQL window functions, and caching |
 | **[Upgrades & Version Migrations](#upgrades-version-migrations)** | `upgrade/` | **37** | Version migrations (Odoo 15 → 20), breaking API changes, and code replacement cookbooks |
 | **[Data Migration & ETL Imports](#data-migration-etl-imports)** | `data_migration/` | **7** | Complex Excel/CSV imports, header auto-mapping, relational resolution, and barcode/product ETL |
-| **[Deployment & Production DevOps](#deployment-production-devops)** | `deployment/` | **4** | Ubuntu production provisioning, Nginx, Systemd, SSL, and zero-downtime upgrade safety |
+| **[Deployment & Production DevOps](#deployment-production-devops)** | `deployment/` | **5** | Ubuntu production provisioning, Nginx, Systemd, SSL, and zero-downtime upgrade safety |
 | **[Enterprise Best Practices & Compliance](#enterprise-best-practices-compliance)** | `Best Practices/` | **29** | ERP architecture, Saudi (ZATCA, Etimad, GTPL, SBC, Wafi, Nitaqat) & Egyptian compliance, and audit protocols |
 | **[Localization, Integrations & Misc](#localization-integrations-misc)** | `misc/` | **44** | Arabic `i18n`/`.po` mechanics, ZATCA/SdI e-invoicing, Salla webhooks, SEO sitemaps, and Odoo Apps Store standards |
 
@@ -641,14 +641,15 @@ This repository includes a zero-dependency, sub-20ms **SQLite FTS5 BM25** query 
 
 ### Deployment & Production DevOps
 
-> **Folder:** `deployment/` · **Entries:** 4 · Ubuntu production provisioning, Nginx, Systemd, SSL, and zero-downtime upgrade safety
+> **Folder:** `deployment/` · **Entries:** 5 · Ubuntu production provisioning, Nginx, Systemd, SSL, and zero-downtime upgrade safety
 
 | # | File | Severity | Versions | Tags | Summary |
 |---:|---|---|---|---|---|
 | 1 | [meta-whatsapp-cloud-api-production-setup-pitfalls.md](deployment/meta-whatsapp-cloud-api-production-setup-pitfalls.md) | 🟡 Medium | All | `whatsapp`, `meta_cloud_api`, `webhook`, `subscribed_apps`, `system_user` | Meta WhatsApp Cloud API Production Setup Pitfalls (`subscribed_apps`, `PENDING` Test Number Registration & System User Naming) |
 | 2 | [noupdate-security-file-skips-existing-records-on-upgrade.md](deployment/noupdate-security-file-skips-existing-records-on-upgrade.md) | 🔴 Critical | All | `noupdate`, `security`, `file`, `skips`, `existing` | A noupdate security file silently skips EXISTING records on upgrade |
 | 3 | [odoo-18-production-ubuntu-setup-with-nginx-and-systemd.md](deployment/odoo-18-production-ubuntu-setup-with-nginx-and-systemd.md) | 🔴 Critical | 17, 18 | `odoo17`, `odoo18`, `deployment`, `ubuntu`, `lxc` | Odoo 18.0 Community Production Installation on Ubuntu 24.04/22.04 LTS |
-| 4 | [translate-true-change-crashes-until-module-upgrade.md](deployment/translate-true-change-crashes-until-module-upgrade.md) | 🔴 Critical | All | `translate`, `true`, `change`, `crashes`, `until` | Flipping a field to translate=True crashes ALL reads until the module is upgraded |
+| 4 | [rclone-gdrive-gfs-encrypted-pg-backup.md](deployment/rclone-gdrive-gfs-encrypted-pg-backup.md) | 🟡 Medium | All | `rclone`, `google-drive`, `postgresql`, `backup`, `gfs` | Headless `rclone authorize "drive"` Unpadded Base64 Scope Pitfall & Encrypted GFS PostgreSQL Backup to Google Drive |
+| 5 | [translate-true-change-crashes-until-module-upgrade.md](deployment/translate-true-change-crashes-until-module-upgrade.md) | 🔴 Critical | All | `translate`, `true`, `change`, `crashes`, `until` | Flipping a field to translate=True crashes ALL reads until the module is upgraded |
 
 ### Enterprise Best Practices & Compliance
 
@@ -792,13 +793,13 @@ odoo-knowledge/
 ├── performance/            ← 8 entries
 ├── upgrade/                ← 37 entries
 ├── data_migration/         ← 7 entries
-├── deployment/             ← 4 entries
+├── deployment/             ← 5 entries
 ├── Best Practices/         ← 29 entries
 ├── misc/                   ← 44 entries
 └── cross_platform/         ← 20 entries
 ```
 
-- **Total Indexed Entries:** 610 (590 Odoo ERP + 20 Cross-Platform R&D)
+- **Total Indexed Entries:** 611 (591 Odoo ERP + 20 Cross-Platform R&D)
 - **Last Synchronized:** 2027-01-01
 - **Lead Author & Maintainer:** ENG/Gamal Mansour
 - **Contributors:** ENG/Gamal Mansour, ENG/Mohamed Saber, ENG/Mohamed Hamdy
