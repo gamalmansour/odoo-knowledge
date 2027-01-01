@@ -70,6 +70,7 @@ ok = any(hmac.compare_digest(expected, cand) for cand in h1_signatures)
 - **Stale cross-environment `customer_id`:** After cutting over from Sandbox to Production, a stored Sandbox `ctm_...` causes `POST /transactions` to fail with `HTTP 400 bad_request`. Auto-retry once without `customer_id` when Paddle returns `400/404`.
 - **Never parse JSON before verifying `Paddle-Signature`:** Always read exact raw HTTP request bytes first.
 - **Avoid the "Locked-Out Buyer" Deadlock:** Keep `/billing` / `/upgrade` commands reachable even after `trial_expired` or Paddle cancellation suspension so customers can pay and immediately reactivate.
+- **B2B Tax ID Pre-fill in Egypt/KSA/UAE (B2C-Only VAT):** Paddle charges `14%` (EG), `15%` (SA), `5%` (AE), and `10%` (BH) on B2C only. To pre-fill B2B Tax IDs (`9` digits EG, `15` digits SA/AE/BH) in `Paddle.Checkout.open({ transactionId, customer })`, nest `business: { name, taxIdentifier }` **inside** `customer` alongside `email` and `address: { countryCode }`, and omit `customer_id` on the draft transaction whenever falling back from server-side `POST /customers/{id}/businesses` (`403`).
 
 ---
 
