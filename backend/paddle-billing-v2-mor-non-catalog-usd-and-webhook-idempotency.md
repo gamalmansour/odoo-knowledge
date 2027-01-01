@@ -58,14 +58,16 @@ ok = any(hmac.compare_digest(expected, cand) for cand in h1_signatures)
 - Guard out-of-order subscription webhooks by comparing `occurred_at < last_event_at`, and NEVER downgrade/suspend admin VIP `plan_tier='exempt'` tenants.
 
 ### 4. Required CSP & Domain Approval Wording
-- Allow `https://cdn.paddle.com`, `https://public.profitwell.com`, `https://*.paddle.com`, `https://buy.paddle.com`, `https://sandbox-buy.paddle.com`, and `https://*.profitwell.com` on `/billing`.
-- Include explicit Paddle.com Merchant of Record disclosure in `/terms` and `/privacy` plus a visible 14-day `/refund` page before submitting the domain under Paddle **Checkout → Website approval**.
+- Allow `https://cdn.paddle.com`, `https://sandbox-cdn.paddle.com` (required for Sandbox `paddle.css`!), `https://public.profitwell.com`, `https://*.paddle.com`, `https://buy.paddle.com`, `https://sandbox-buy.paddle.com`, and `https://*.profitwell.com` on `/billing`.
+- Include explicit Paddle.com Merchant of Record disclosure in `/terms` and `/privacy` plus a visible 14-day `/refund` page before submitting the domain under Paddle **My account → Settings → Payments → Website approval**.
 
 ---
 
 ## ⚠️ Pitfalls
 
 - **Never pass float amounts to Paddle Billing v2:** `unit_price.amount` MUST be a string of integer minor units (`"1333"` for `$13.33`), never `"13.33"` or `13.33`.
+- **Sandbox `paddle.css` CSP block:** In Sandbox mode (`Paddle.Environment.set("sandbox")`), Paddle.js dynamically injects `https://sandbox-cdn.paddle.com/paddle/v2/assets/css/paddle.css`; omitting `https://sandbox-cdn.paddle.com` from `style-src` blocks checkout styles.
+- **Stale cross-environment `customer_id`:** After cutting over from Sandbox to Production, a stored Sandbox `ctm_...` causes `POST /transactions` to fail with `HTTP 400 bad_request`. Auto-retry once without `customer_id` when Paddle returns `400/404`.
 - **Never parse JSON before verifying `Paddle-Signature`:** Always read exact raw HTTP request bytes first.
 - **Avoid the "Locked-Out Buyer" Deadlock:** Keep `/billing` / `/upgrade` commands reachable even after `trial_expired` or Paddle cancellation suspension so customers can pay and immediately reactivate.
 
